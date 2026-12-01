@@ -1,0 +1,348 @@
+﻿scene,en_sentence,cn_intent,age_band,theme_tags,source,song
+表情游戏,Make a happy face.,做个开心的表情。,24-36m,"emotion, interaction, play, tpr",TPR指令（网盘）,If You're Happy
+表情游戏,Make a sad face.,做个难过的表情。,24-36m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Make a surprised face.,做个惊讶的表情。,24-36m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Make an angry face.,做个生气的表情。,24-36m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Make a funny face.,做个鬼脸。,24-36m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Make a scared face.,做个害怕的表情。,24-36m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Make a silly face.,做个傻乎乎的表情。,24-36m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Laugh out loud.,大声笑一个。,12-24m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Giggle and laugh.,咯咯笑起来。,12-24m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Show your smile.,笑给我看看。,12-24m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Pretend to cry.,假装哭一下。,12-24m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Pretend to sneeze.,假装打个喷嚏。,12-24m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Pretend to cough.,假装咳两下。,12-24m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Wrinkle up your eyebrows.,皱皱眉头。,24-36m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Wink at me.,冲我眨眨眼。,12-24m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Scrunch up your face.,把脸皱成一团。,24-36m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表情游戏,Chin up.,抬起下巴。,12-24m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+表达爱意,Blow a kiss.,给我一个飞吻。,12-24m,"emotion, affection, tpr",TPR指令（网盘）,
+表达爱意,Kiss mommy.,亲亲妈妈。,12-24m,"emotion, affection, tpr",TPR指令（网盘）,
+表情游戏,Show me a big smile.,笑一个给我看。,24-36m,"emotion, interaction, play, tpr",TPR指令（网盘）,
+认识身体部位,Feel your forehead.,摸摸你的额头。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Touch your eyebrow.,摸摸眉毛。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Touch your eyelashes.,摸摸睫毛。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Blink your eyes.,眨眨眼睛。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Open your eyes.,睁开眼睛。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Close your eyes.,闭上眼睛。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Cover your eyes.,把眼睛捂起来。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Pull your ears.,拽拽耳朵。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Grab your ears.,抓住你的耳朵。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Rub your earlobe.,摸摸耳垂。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Wiggle your ears.,动动耳朵。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,Wag Your Tail
+认识身体部位,Wiggle your nose.,耸耸鼻子。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Sniff your nose.,嗅一嗅。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Blow your nose.,擤擤鼻涕。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Tap your nose.,轻点一下鼻子。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Pinch your nose.,捏住鼻子。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Touch your nose.,摸摸鼻子。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Pick your nose.,挖挖鼻孔。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Wipe your mouth.,擦擦嘴巴。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Open your mouth.,张开嘴巴。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Close your mouth.,闭上嘴巴。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Stick out your tongue.,把舌头伸出来。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Put your tongue back in.,舌头收回去。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Touch your chin.,摸摸下巴。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Touch your cheeks.,摸摸脸颊。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Pinch your cheeks.,捏捏脸颊。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Touch your face.,摸摸脸。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Rub your face.,揉揉脸。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Nod your head.,点点头。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Shake your head.,摇摇头。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Tap your head.,轻轻拍拍头。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Touch your head.,摸摸头。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Turn your head.,把头转过来。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Turn your neck.,扭扭脖子。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Touch your neck.,摸摸脖子。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Raise your shoulders.,耸耸肩。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Shake your shoulders.,抖抖肩膀。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Scratch your back.,挠挠背。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Tickle your armpit.,挠挠腋窝。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Straighten your arms.,把手臂伸直。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Cross your arms.,把手臂交叉起来。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Wave your arms.,挥挥手臂。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Pinch your arm.,捏捏胳膊。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Put your arms up.,把手臂举起来。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Put your arms down.,把手臂放下来。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Touch your elbow.,摸摸胳膊肘。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Bend your elbow.,弯弯胳膊肘。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Clap your hands.,拍拍手。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,Hello Hello / Wag Your Tail
+认识身体部位,Rub your hands.,搓搓手。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Put your hands up.,把双手举起来。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Raise your right hand.,举起右手。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Wave your hands.,挥挥手。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Hold my hand.,握住我的手。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Give me a high five.,跟我击个掌。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Bend your wrist.,弯弯手腕。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Shake your fingers.,晃晃手指头。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Wiggle your fingers.,扭扭手指头。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Count five fingers.,数数五根手指。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Snap your fingers.,打个响指。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Point your finger up.,手指向上指。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,One Little Finger
+认识身体部位,Point your finger down.,手指向下指。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,One Little Finger
+认识身体部位,Give me a thumbs up.,竖个大拇指。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Pinky promise.,拉钩。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Make a fist.,握紧拳头。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Thump your chest.,捶捶胸口。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,Wag Your Tail
+认识身体部位,Rub your tummy.,揉揉肚子。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Pat your tummy.,拍拍肚子。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Pinch your tummy.,捏捏肚子。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Touch your belly button.,摸摸肚脐眼。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Tickle your tummy.,挠挠肚子。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Wiggle your bottom.,扭扭屁股。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Wiggle your hips.,扭扭胯。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Pat your lap.,拍拍大腿。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Tickle your knees.,挠挠膝盖。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Bend your knees.,弯弯膝盖。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,Wag Your Tail
+认识身体部位,Bend your legs.,弯弯腿。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Cross your legs.,把腿交叉起来。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Kick your legs.,踢踢腿。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Put your legs up.,把腿抬起来。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Put your legs down.,把腿放下来。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Pinch your legs.,捏捏腿。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Touch your legs.,摸摸腿。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Touch your ankle.,摸摸脚踝。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Stomp your feet.,跺跺脚。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,If You're Happy
+认识身体部位,Shake your feet.,晃晃脚。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Tap your feet.,点点脚。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Wiggle your toes.,动动脚趾头。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Shake your toes.,晃晃脚趾头。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Touch the ground.,摸摸地面。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Show me your right hand.,让我看看你的右手。,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Where is your thumb?,大拇指在哪里呀？,24-36m,"body, instruction, movement, tpr",TPR指令（网盘）,Where Is Thumbkin
+认识身体部位,Two eyes.,两只眼睛。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,My Teddy Bear
+认识身体部位,One nose.,一个鼻子。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,My Teddy Bear
+认识身体部位,Two ears.,两只耳朵。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Two arms.,两条胳膊。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Two legs.,两条腿。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,One foot.,一只脚。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,
+认识身体部位,Four paws.,四只爪子。,12-24m,"body, instruction, movement, tpr",TPR指令（网盘）,My Teddy Bear
+TPR 动作游戏,Jump up and down.,跳一跳。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,Walking Walking
+TPR 动作游戏,Run to me.,跑过来找妈妈。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Walking Walking
+TPR 动作游戏,Let's walk together.,我们一起走。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Walking Walking
+TPR 动作游戏,Hop on one foot.,单脚跳。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,Walking Walking
+TPR 动作游戏,Stop right there.,停在那儿别动。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Walking Walking
+TPR 动作游戏,Walk on your tiptoes.,踮着脚尖走。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,Walking Walking
+TPR 动作游戏,Let's swim.,我们来游泳。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Walking Walking
+TPR 动作游戏,Let's go to sleep.,我们睡觉吧。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,Walking Walking
+TPR 动作游戏,Wake up!,醒醒啦。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Walking Walking
+TPR 动作游戏,Turn around.,转个圈。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Hello Hello
+TPR 动作游戏,Spin around.,转一大圈。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Twirl your whole body.,全身转一圈。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Twirl with both arms up.,举着双手转圈。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Stretch up high.,往上伸得高高的。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Hello Hello
+TPR 动作游戏,Stretch your body.,伸展一下身体。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Stretch your arms.,伸展手臂。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Squat down.,蹲下来。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Bend over.,弯下腰。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Bounce up and down.,上下弹一弹。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Do jumping jacks.,做开合跳。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,March in a circle.,绕着圈踏步走。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Skip along.,蹦蹦跳跳地走。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Run in place.,原地跑一跑。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Balance on one leg.,单腿站好别晃。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Turn right.,向右转。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Turn left.,向左转。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Look up.,向上看。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Look down.,向下看。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Look to your left.,往左边看。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Look to your right.,往右边看。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Look backwards.,往后看。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Look forward.,往前看。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Two steps forward.,往前走两步。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Two steps backwards.,往后退两步。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Walk backwards.,倒着走。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Walk sideways.,横着走。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Walk around the circle.,绕着圈走。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Side step to the left.,向左边侧着走。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Shuffle to the right.,往右边挪两步。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Move in closer.,往里靠一点。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Stand back a little.,往后退一点。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Let's make a circle.,我们围个圈。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,Make a Circle
+TPR 动作游戏,Sit down.,坐下来。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Make a Circle
+TPR 动作游戏,Stand up.,站起来。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Let's line up.,我们排好队。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Line Up
+TPR 动作游戏,Make a line.,排成一条线。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Line Up
+TPR 动作游戏,Hands by your side.,手放在身体两边。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,Line Up
+TPR 动作游戏,Move slowly.,慢慢走。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Line Up
+TPR 动作游戏,Round and round.,一圈一圈转。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,The Wheels on the Bus
+TPR 动作游戏,Up and down.,上上下下。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,The Wheels on the Bus
+TPR 动作游戏,From side to side.,左右摇一摇。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,Head Shoulders Knees and Toes
+TPR 动作游戏,"Rock, scissors, paper.",石头剪刀布。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Rock Scissors Paper
+TPR 动作游戏,Put them in your lap.,放在腿上。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,Open Shut Them
+TPR 动作游戏,Let's open and shut.,打开又合上。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,Open Shut Them
+TPR 动作游戏,Sing it loud.,大声唱。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Open Shut Them
+TPR 动作游戏,Sing it quietly.,小声唱。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Open Shut Them
+TPR 动作游戏,Let's go fast.,我们快一点。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Open Shut Them
+TPR 动作游戏,Let's go slow.,我们慢一点。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Open Shut Them
+TPR 动作游戏,Roll over.,翻个身。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Roll forward.,往前滚一下。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Lie down.,躺下来。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Lie on your tummy.,趴着。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Sit up straight.,坐直了。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Let's play.,我们一起玩。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,Hide and Seek
+TPR 动作游戏,Do a fist pump.,握拳给自己加油。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Let's dance.,我们跳舞吧。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Dance like a robot.,像机器人一样跳舞。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Dance like a superhero.,像超人一样跳舞。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Dance on your tippy toes.,踮着脚尖跳舞。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Do the funky chicken.,跳一段搞怪小鸡舞。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Dance with a partner.,找个舞伴一起跳。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Sing a song.,唱首歌。,12-24m,"movement, instruction, listening, tpr",TPR指令（网盘）,
+TPR 动作游戏,Let's play hide and seek.,我们玩捉迷藏。,24-36m,"movement, instruction, listening, tpr",TPR指令（网盘）,Hide and Seek
+模仿动物,Wag your tail.,摇摇尾巴。,12-24m,"play, movement, toys, tpr",TPR指令（网盘）,Wag Your Tail
+模仿动物,Fly like a plane.,像飞机一样飞。,24-36m,"play, movement, toys, tpr",TPR指令（网盘）,
+模仿动物,Fly like a butterfly.,像蝴蝶一样飞。,24-36m,"play, movement, toys, tpr",TPR指令（网盘）,
+模仿动物,Waddle like a duck.,像小鸭子一样摇摇摆摆走。,24-36m,"play, movement, toys, tpr",TPR指令（网盘）,
+模仿动物,Slither like a snake.,像蛇一样扭着爬。,24-36m,"play, movement, toys, tpr",TPR指令（网盘）,
+模仿动物,Do the crab walk.,像螃蟹一样横着走。,24-36m,"play, movement, toys, tpr",TPR指令（网盘）,
+模仿动物,Walk like an elephant.,像大象一样重重地走。,24-36m,"play, movement, toys, tpr",TPR指令（网盘）,
+模仿动物,Gallop like a horse.,像马一样跑。,24-36m,"play, movement, toys, tpr",TPR指令（网盘）,
+模仿动物,Hop like a kangaroo.,像袋鼠一样蹦。,24-36m,"play, movement, toys, tpr",TPR指令（网盘）,
+模仿动物,Pretend to swim.,假装在游泳。,12-24m,"play, movement, toys, tpr",TPR指令（网盘）,
+玩球,Kick the ball.,踢球。,12-24m,"play, toys, movement, tpr",TPR指令（网盘）,
+玩球,Bounce the ball.,拍球。,12-24m,"play, toys, movement, tpr",TPR指令（网盘）,
+玩球,Roll the ball.,把球滚过来。,12-24m,"play, toys, movement, tpr",TPR指令（网盘）,
+玩球,Catch the ball.,接球。,12-24m,"play, toys, movement, tpr",TPR指令（网盘）,
+玩球,Throw the ball.,把球扔过来。,12-24m,"play, toys, movement, tpr",TPR指令（网盘）,
+玩球,Pass the ball.,把球传给我。,12-24m,"play, toys, movement, tpr",TPR指令（网盘）,
+玩球,Pick up the ball.,把球捡起来。,24-36m,"play, toys, movement, tpr",TPR指令（网盘）,
+洗头,Wash your hair.,洗洗头发。,12-24m,"bath, hygiene, tpr",TPR指令（网盘）,The Bath Song
+洗香香,Wash your feet.,洗洗脚。,12-24m,"bath, hygiene, body, tpr",TPR指令（网盘）,The Bath Song
+洗香香,Wash your knees.,洗洗膝盖。,12-24m,"bath, hygiene, body, tpr",TPR指令（网盘）,The Bath Song
+洗香香,Wash your shoulders.,洗洗肩膀。,12-24m,"bath, hygiene, body, tpr",TPR指令（网盘）,The Bath Song
+洗香香,Wash your tummy.,洗洗肚子。,12-24m,"bath, hygiene, body, tpr",TPR指令（网盘）,The Bath Song
+洗香香,Take a bath.,我们洗澡啦。,12-24m,"bath, hygiene, body, tpr",TPR指令（网盘）,
+洗香香,Dry off with the towel.,用毛巾擦干。,24-36m,"bath, hygiene, body, tpr",TPR指令（网盘）,
+洗衣服,Wash your socks.,洗洗袜子。,12-24m,"routine, tidy, tpr",TPR指令（网盘）,
+洗手,Wash your hands.,洗洗手。,12-24m,"bath, hygiene, tpr",TPR指令（网盘）,
+洗手,Dry your hands.,把手擦干。,12-24m,"bath, hygiene, tpr",TPR指令（网盘）,
+洗手,Turn on the faucet.,打开水龙头。,24-36m,"bath, hygiene, tpr",TPR指令（网盘）,
+洗手,Turn off the faucet.,关掉水龙头。,24-36m,"bath, hygiene, tpr",TPR指令（网盘）,
+洗脸（儿童版）,Wash your face.,洗洗脸。,12-24m,"bath, hygiene, tpr",TPR指令（网盘）,This Is the Way
+刷牙,Brush your teeth.,刷刷牙齿。,12-24m,"hygiene, teeth, tpr",TPR指令（网盘）,This Is the Way
+This Is the Way We Go to Bed,Brush your teeth.,刷刷牙齿。,12-24m,"sleep, bedtime, routine, tpr",TPR指令（网盘·儿歌）,This Is the Way
+刷牙,Open wide for the brush.,张大嘴，我来刷。,24-36m,"hygiene, teeth, tpr",TPR指令（网盘）,
+梳头发,Comb your hair.,梳梳头发。,12-24m,"hygiene, grooming, tpr",TPR指令（网盘）,This Is the Way
+梳头发,Look into the mirror.,照照镜子。,24-36m,"hygiene, grooming, tpr",TPR指令（网盘）,
+穿衣服,Put on your shoes.,把鞋穿上。,24-36m,"dressing, self-care, tpr",TPR指令（网盘）,Put On Your Shoes
+穿衣服,Put on your pants.,把裤子穿上。,24-36m,"dressing, self-care, tpr",TPR指令（网盘）,Put On Your Shoes
+穿衣服,Put on your coat.,把外套穿上。,24-36m,"dressing, self-care, tpr",TPR指令（网盘）,Put On Your Shoes
+穿衣服,Put on your hat.,把帽子戴上。,24-36m,"dressing, self-care, tpr",TPR指令（网盘）,Put On Your Shoes
+穿衣服,Take off your hat.,把帽子摘下来。,24-36m,"dressing, self-care, tpr",TPR指令（网盘）,
+穿衣服,Take off your coat.,把外套脱下来。,24-36m,"dressing, self-care, tpr",TPR指令（网盘）,
+穿衣服,Take off your pants.,把裤子脱下来。,24-36m,"dressing, self-care, tpr",TPR指令（网盘）,
+穿衣服,Put on your socks.,把袜子穿上。,24-36m,"dressing, self-care, tpr",TPR指令（网盘）,
+穿衣服,Take off your socks.,把袜子脱下来。,24-36m,"dressing, self-care, tpr",TPR指令（网盘）,
+穿衣服,Take off your shoes.,把鞋脱下来。,24-36m,"dressing, self-care, tpr",TPR指令（网盘）,
+穿衣服,Tie your shoes.,系鞋带。,12-24m,"dressing, self-care, tpr",TPR指令（网盘）,
+穿衣服,Button your shirt.,把扣子扣好。,12-24m,"dressing, self-care, tpr",TPR指令（网盘）,
+穿衣服,Roll up your sleeves.,把袖子卷起来。,24-36m,"dressing, self-care, tpr",TPR指令（网盘）,
+穿衣服,Fold the clothes.,把衣服叠好。,12-24m,"dressing, self-care, tpr",TPR指令（网盘）,
+穿衣服,Put on your bib.,把围嘴戴上。,24-36m,"dressing, self-care, tpr",TPR指令（网盘）,
+吃饭,Are you hungry?,你饿了吗？,12-24m,"food, mealtime, tpr",TPR指令（网盘）,Are You Hungry?
+Are You Hungry?,Are you hungry?,你饿了吗？,12-24m,"food, mealtime, tpr",TPR指令（网盘·儿歌）,Are You Hungry?
+吃饭,I'm full.,我吃饱了。,12-24m,"food, mealtime, tpr",TPR指令（网盘）,Are You Hungry?
+Are You Hungry?,I'm full.,我吃饱了。,12-24m,"food, mealtime, tpr",TPR指令（网盘·儿歌）,Are You Hungry?
+吃饭,Yum yum!,好吃好吃。,12-24m,"food, mealtime, tpr",TPR指令（网盘）,Are You Hungry?
+Are You Hungry?,Yum yum!,好吃好吃。,12-24m,"food, mealtime, tpr",TPR指令（网盘·儿歌）,Are You Hungry?
+吃饭,Eat your lunch.,吃午饭啦。,12-24m,"food, mealtime, tpr",TPR指令（网盘）,
+吃饭,Drink some water.,喝点水。,12-24m,"food, mealtime, tpr",TPR指令（网盘）,
+吃饭,Open your snack bag.,把零食袋打开。,24-36m,"food, mealtime, tpr",TPR指令（网盘）,
+吃水果,Eat your apple.,吃苹果。,12-24m,"food, mealtime, tpr",TPR指令（网盘）,
+喝牛奶,Drink your milk.,把牛奶喝了。,12-24m,"food, drink, tpr",TPR指令（网盘）,
+上厕所,Sit on the potty.,坐在小马桶上。,24-36m,"potty, self-care, tpr",TPR指令（网盘）,Sitting on the Potty
+上厕所,It's potty time.,该上厕所啦。,12-24m,"potty, self-care, tpr",TPR指令（网盘）,Sitting on the Potty
+上厕所,Flush the toilet.,冲马桶。,12-24m,"potty, self-care, tpr",TPR指令（网盘）,
+上厕所,Let's go pee-pee.,尿尿啦。,24-36m,"potty, self-care, tpr",TPR指令（网盘）,
+上厕所,Let's go poop.,拉臭臭啦。,12-24m,"potty, self-care, tpr",TPR指令（网盘）,
+收拾屋子,Clean up.,收拾干净。,12-24m,"routine, tidy, tpr",TPR指令（网盘）,Clean Up
+收拾屋子,Put your things away.,把东西收起来。,24-36m,"routine, tidy, tpr",TPR指令（网盘）,Clean Up
+收拾屋子,Pick up your toys.,把玩具捡起来。,24-36m,"routine, tidy, tpr",TPR指令（网盘）,Clean Up
+收拾屋子,Pick up your books.,把书收起来。,24-36m,"routine, tidy, tpr",TPR指令（网盘）,
+收拾屋子,Pick up your shoes.,把鞋捡起来。,24-36m,"routine, tidy, tpr",TPR指令（网盘）,Clean Up
+收拾屋子,Pick up the rubbish.,把垃圾捡起来。,24-36m,"routine, tidy, tpr",TPR指令（网盘）,
+收拾屋子,Throw it away.,把它扔掉。,12-24m,"routine, tidy, tpr",TPR指令（网盘）,
+收拾屋子,Put it back.,放回原处。,12-24m,"routine, tidy, tpr",TPR指令（网盘）,
+收拾屋子,Clean up your room.,收拾你的房间。,24-36m,"routine, tidy, tpr",TPR指令（网盘）,
+收拾屋子,Put it on the table.,放到桌上。,24-36m,"routine, tidy, tpr",TPR指令（网盘）,
+收拾屋子,Put it under the chair.,放到椅子下面。,24-36m,"routine, tidy, tpr",TPR指令（网盘）,
+做家务,Make the bed.,铺床。,12-24m,"routine, tidy, cooperation, tpr",TPR指令（网盘）,
+做家务,Change the sheets.,换床单。,12-24m,"routine, tidy, cooperation, tpr",TPR指令（网盘）,
+做家务,Sweep the floor.,扫扫地。,12-24m,"routine, tidy, cooperation, tpr",TPR指令（网盘）,
+做家务,Mop the floor.,拖拖地。,12-24m,"routine, tidy, cooperation, tpr",TPR指令（网盘）,
+做家务,Wipe the table.,擦擦桌子。,12-24m,"routine, tidy, cooperation, tpr",TPR指令（网盘）,
+洗碗,Wash the dishes.,洗碗。,12-24m,"routine, tidy, tpr",TPR指令（网盘）,
+说晚安,Lie down and close your eyes.,躺好，闭上眼睛。,24-36m,"sleep, bedtime, tpr",TPR指令（网盘）,
+说晚安,Time for bed.,该睡觉啦。,12-24m,"sleep, bedtime, tpr",TPR指令（网盘）,
+睡午觉,Take a nap.,睡个小觉。,12-24m,"sleep, nap, tpr",TPR指令（网盘）,If You're Happy
+起床,"Wake up, sleepyhead.",起床啦，小懒虫。,12-24m,"morning-routine, routine, tpr",TPR指令（网盘）,
+出去玩,Let's go outside.,我们出去玩。,12-24m,"outdoor, transition, tpr",TPR指令（网盘）,
+坐电梯,Call the elevator.,按一下电梯。,12-24m,"outdoor, transport, tpr",TPR指令（网盘）,
+坐电梯,Press the button.,按按钮。,12-24m,"outdoor, transport, tpr",TPR指令（网盘）,
+看电视,Turn on the TV.,打开电视。,24-36m,"daily, rules, tpr",TPR指令（网盘）,
+看电视,Turn off the TV.,关掉电视。,24-36m,"daily, rules, tpr",TPR指令（网盘）,
+基本互动,Turn on the light.,开灯。,24-36m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Turn off the light.,关灯。,24-36m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Open the door.,开门。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Close the door.,关门。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Knock on the door.,敲敲门。,24-36m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Ring the doorbell.,按门铃。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Open the curtains.,拉开窗帘。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Close the curtains.,拉上窗帘。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Open the bottle.,把瓶子打开。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Come here.,过来。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Come back.,回来。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Look at me.,看着我。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Face me.,面向我。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Hold me.,抱抱我。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Look out the window.,看看窗外。,24-36m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Show me.,给我看看。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Give it to me.,给我。,24-36m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Here I am.,我在这儿呢。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,Where Is Thumbkin
+基本互动,Go forward.,往前走吧。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Put it down.,放下。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Drop it.,松手。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Pick it up.,捡起来。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Pretend to make a phone call.,假装打个电话。,24-36m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Pretend to play the drums.,假装打鼓。,24-36m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Pretend to play the horn.,假装吹小号。,24-36m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Pretend to play the air guitar.,假装弹吉他。,24-36m,"interaction, social, instruction, tpr",TPR指令（网盘）,
+基本互动,Wave bye-bye.,挥手拜拜。,12-24m,"interaction, social, instruction, tpr",TPR指令（网盘）,Bye Bye Goodbye
+走楼梯,Go upstairs.,上楼梯。,12-24m,"movement, safety, tpr",TPR指令（网盘）,
+走楼梯,Go downstairs.,下楼梯。,12-24m,"movement, safety, tpr",TPR指令（网盘）,
+走楼梯,Go up the steps.,上台阶。,24-36m,"movement, safety, tpr",TPR指令（网盘）,
+走楼梯,Go down the steps.,下台阶。,24-36m,"movement, safety, tpr",TPR指令（网盘）,
+走楼梯,Hold the handrail.,扶着扶手。,12-24m,"movement, safety, tpr",TPR指令（网盘）,
+学走路,Let's take a step.,我们迈一步。,24-36m,"movement, body, tpr",TPR指令（网盘）,
+和孩子赛跑,Let's race to the tree.,我们跑到那棵树。,24-36m,"movement, outdoor, tpr",TPR指令（网盘）,
+去游泳,Let's get in the water.,我们下水啦。,24-36m,"outdoor, body, tpr",TPR指令（网盘）,
+认识颜色,Find something red.,找找红色的东西。,12-24m,"cognitive, counting, play, tpr",TPR指令（网盘）,
+认识颜色,Find something blue.,找找蓝色的东西。,12-24m,"cognitive, counting, play, tpr",TPR指令（网盘）,
+认识颜色,Find something yellow.,找找黄色的东西。,12-24m,"cognitive, counting, play, tpr",TPR指令（网盘）,I See Something Blue
+认识颜色,Find something green.,找找绿色的东西。,12-24m,"cognitive, counting, play, tpr",TPR指令（网盘）,
+认识颜色,Find something black.,找找黑色的东西。,12-24m,"cognitive, counting, play, tpr",TPR指令（网盘）,
+认识颜色,Find something white.,找找白色的东西。,12-24m,"cognitive, counting, play, tpr",TPR指令（网盘）,
+认识颜色,I see something blue.,我看到蓝色的东西。,24-36m,"cognitive, counting, play, tpr",TPR指令（网盘）,I See Something Blue
+天气,Is it sunny today?,今天是晴天吗？,24-36m,"daily, outdoor, tpr",TPR指令（网盘）,How's the Weather
+天气,Is it rainy today?,今天下雨吗？,24-36m,"daily, outdoor, tpr",TPR指令（网盘）,How's the Weather
+表达不同意,"Go away, rain.",雨走开。,12-24m,"emotion, disagreement, tpr",TPR指令（网盘）,Rain Rain Go Away
+表达爱意,I love you.,我爱你。,12-24m,"emotion, affection, tpr",TPR指令（网盘）,"Peek-a-boo, I Love You!"
+"Peek-a-boo, I Love You!",I love you.,我爱你。,12-24m,"peekaboo, interaction, affection, tpr",TPR指令（网盘·儿歌）,"Peek-a-boo, I Love You!"
+捉迷藏,Peek-a-boo!,躲猫猫。,12-24m,"peekaboo, play, interaction, tpr",TPR指令（网盘）,"Peek-a-boo, I Love You!"
+"Peek-a-boo, I Love You!",Peek-a-boo!,躲猫猫。,12-24m,"peekaboo, interaction, affection, tpr",TPR指令（网盘·儿歌）,"Peek-a-boo, I Love You!"
+捉迷藏,Where are you?,你在哪儿呀？,12-24m,"peekaboo, play, interaction, tpr",TPR指令（网盘）,Hide and Seek
+捉迷藏,I found you!,我找到你啦。,12-24m,"peekaboo, play, interaction, tpr",TPR指令（网盘）,Hide and Seek
+基本互动,Daddy wants to play.,爸爸想跟你玩。,24-36m,"interaction, social, instruction, tpr",TPR指令（网盘）,Rain Rain Go Away
+TPR 动作游戏,Do you want to jump or march?,你想跳还是踏步？,3-6y,"movement, instruction, listening, tpr",TPR指令（补充问句）,
+TPR 动作游戏,Should we go fast or slow?,我们快一点还是慢一点？,24-36m,"movement, instruction, listening, tpr",TPR指令（补充问句）,
+TPR 动作游戏,Can you hop on one foot?,你能单脚跳吗？,24-36m,"movement, instruction, listening, tpr",TPR指令（补充问句）,
+玩球,Do you want to roll the ball or throw it?,你想滚球还是扔球？,3-6y,"play, toys, movement, tpr",TPR指令（补充问句）,
+玩球,"Whose turn is it, yours or mine?",轮到谁了，你还是我？,3-6y,"play, toys, movement, tpr",TPR指令（补充问句）,
+表情游戏,"Which face shall we make, happy or silly?",我们做哪个表情，开心的还是搞怪的？,3-6y,"emotion, interaction, play, tpr",TPR指令（补充问句）,
+表情游戏,Do you want to make faces in the mirror?,我们对着镜子做鬼脸好不好？,3-6y,"emotion, interaction, play, tpr",TPR指令（补充问句）,
+模仿动物,Do you want to be a cat or a dog?,你想当小猫还是小狗？,3-6y,"play, movement, toys, tpr",TPR指令（补充问句）,
+模仿动物,"Which animal shall we be, a duck or a frog?",我们当哪个动物，鸭子还是青蛙？,3-6y,"play, movement, toys, tpr",TPR指令（补充问句）,
+模仿动物,Can you hop like a frog?,你能像青蛙一样跳吗？,24-36m,"play, movement, toys, tpr",TPR指令（补充问句）,
+认识身体部位,Do you want to start with your head or your toes?,你想从头还是从脚趾开始？,3-6y,"body, instruction, movement, tpr",TPR指令（补充问句）,
+认识身体部位,Can you find your tummy for me?,你能帮我找到你的小肚子吗？,3-6y,"body, instruction, movement, tpr",TPR指令（补充问句）,
