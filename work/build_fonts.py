@@ -32,8 +32,14 @@ OUT = WORK / "fonts.css"
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"}
 
-# 中文手写体只给一级标题用。字形是硬笔行书，不是毛笔狂草，27-38px 下可读。
-HAND_FAMILY = "Zhi+Mang+Xing"
+# 中文标题字体：站酷快乐体（ZCOOL KuaiLe）。
+# 选型过程（2026-12-01 换下纸墨行）：用户要求「温暖可爱」。
+#   站酷快乐体  圆润厚实、笔画有弹性 → 唯一真正「可爱」的，体积也最小（1.5KB/9字）
+#   站酷庆科黄油体 复古海报感，笔画方，32px 下个别字变形
+#   站酷小薇体  清雅楷宋，偏「雅」不偏「可爱」
+#   霞鹜文楷    最温和，但不在 Google Fonts，分片下载标题 9 字要 234KB，性价比不成立
+# 中文手写体只给一级标题用，字号 30-40px，圆体在这个尺寸下不会糊。
+HAND_FAMILY = "ZCOOL+KuaiLe"
 HAND_CHARS = "今天跟孩子说这5句每日亲子口语选一个场景或儿歌就好"
 
 # 英文衬线只给句子本身用。这个页面里英文就是主体内容，值得单独配字。

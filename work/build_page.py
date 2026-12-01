@@ -57,12 +57,14 @@ QUICK_SCENES = ["吃饭", "洗香香", "穿衣服", "换尿布", "说晚安", "�
 # 儿歌主题入口：只用语料真的撑得起来的主题。
 # 踩过的坑：counting / cognitive 两个标签全库只有 5 句（「这个给你/这个给我」），
 # 挂成「颜色数字歌」会给出 4 句残缺卡。宁可不给入口，也不给半成品。
+# 第 4 位是副标题：卡片式入口只有主标题会显得空，副标题顺带告诉妈妈
+# 点进去大概会拿到什么词，比让她盲点更省事。
 THEMES = [
-    ("洗澡 · 身体部位", "洗香香", ["hygiene", "bath"]),
-    ("睡前歌", "说晚安", ["sleep", "bedtime"]),
-    ("食物歌", "吃饭", ["food", "mealtime"]),
-    ("社交 · 礼貌", "", ["social", "turn-taking"]),
-    ("身体小动作", "", ["movement"]),
+    ("洗澡 · 身体部位", "洗香香", ["hygiene", "bath"], "洗、泡泡、身体部位"),
+    ("睡前歌", "说晚安", ["sleep", "bedtime"], "晚安、关灯、盖被子"),
+    ("食物歌", "吃饭", ["food", "mealtime"], "吃、喝、还要、饱了"),
+    ("社交 · 礼貌", "", ["social", "turn-taking"], "谢谢、轮流、请"),
+    ("身体小动作", "", ["movement"], "拍手、跺脚、跳一跳"),
 ]
 
 
@@ -137,14 +139,21 @@ def main():
         "gb": [[list(k), g] for k, g in GROUP_BY_SCENE],
         "gt": [[list(k), g] for k, g in GROUP_BY_TAG],
         "quick": [s for s in QUICK_SCENES if s in scenes],
-        "themes": [[n, sc, tg] for n, sc, tg in THEMES],
+        "themes": [[n, sc, tg, sub] for n, sc, tg, sub in THEMES],
     }
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
-    html = TEMPLATE.replace("/*__DATA__*/", "var DATA=" + blob + ";")
+    # 字体由 build_fonts.py 单独生成（要联网裁字，不适合每次 build 都跑）。
+    # fonts.css 缺失时不报错，页面回落到系统字体栈，版式不会崩。
+    fonts_file = WORK / "fonts.css"
+    fonts = fonts_file.read_text(encoding="utf-8") if fonts_file.exists() else ""
+
+    html = TEMPLATE.replace("/*__FONTS__*/", fonts)
+    html = html.replace("/*__DATA__*/", "var DATA=" + blob + ";")
     OUT.write_text(html, encoding="utf-8")
     print(f"scenes={len(scenes)} tags={len(tags)} rows={len(rows)} fallback={len(fb)}")
-    print(f"data={len(blob)/1024:.0f}KB  html={OUT.stat().st_size/1024:.0f}KB  -> {OUT}")
+    print(f"fonts={len(fonts)/1024:.0f}KB  data={len(blob)/1024:.0f}KB  "
+          f"html={OUT.stat().st_size/1024:.0f}KB  -> {OUT}")
 
 
 TEMPLATE = r"""<!DOCTYPE html>
@@ -155,110 +164,280 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta name="theme-color" content="#FDF6EF">
 <title>亲子口语 · 今天说这 5 句</title>
 <style>
+/*__FONTS__*/
+/* 设计说明见 project-docs/阶段3-视觉改版.md
+   方向：温暖手账。纸、胶带、虚线、衬线英文，避免平铺卡片与系统默认字体。 */
 :root{
-  --bg:#FDF6EF; --card:#FFFFFF; --ink:#2E2A26; --ink2:#6E655C; --ink3:#9C948B;
-  --line:#EFE3D6; --accent:#E0764B; --accent-soft:#FBE8DE; --ok:#4F8A6B;
+  /* 色：奶油底 + 陶土橙。卡片不用纯白，压成 #FFFCF5 才像纸 */
+  --bg:#FDF6EF; --paper:#FFFCF5;
+  --ink:#2C2620; --ink2:#6B6157; --ink3:#8B8073;
+  --line:#EBDCC9; --line-2:#F2E7D8;
+  --accent:#DD6E42; --accent-deep:#B44E28; --accent-soft:#FAE3D5;
+  --tape:rgba(226,178,124,.60);
+  /* 字号 1.25 阶梯。原来是 12/12.5/13/13.5/14/14.5 六档差 0.5px，等于没分级 */
+  --t-xs:12px; --t-sm:13.5px; --t-md:15px; --t-lg:17px;
+  --t-xl:20px; --t-2xl:24px; --t-3xl:30px;
+  /* 圆角原来散落 9/12/13/14/16 五种，收成三档 */
+  --r-sm:8px; --r-md:12px; --r-lg:18px;
+  /* 阴影带暖褐色，不用中性黑——中性黑影在奶油底上会发灰 */
+  --sh-1:0 1px 2px rgba(120,84,52,.07);
+  --sh-2:0 2px 4px rgba(120,84,52,.05), 0 9px 20px -9px rgba(120,84,52,.16);
+  --sh-3:0 4px 10px rgba(120,84,52,.07), 0 20px 44px -18px rgba(120,84,52,.26);
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --f-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  /* 英文句子用内嵌衬线体。这页的主体内容就是英文，值得单独配字 */
+  --f-serif:"SerifEN","Iowan Old Style",Palatino,Georgia,"Songti SC",serif;
+  --f-hand:"HandCN","Songti SC","STSong",serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
-  background:var(--bg); color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  line-height:1.6; -webkit-font-smoothing:antialiased;
+  background-color:var(--bg);
+  /* 纸纹：feTurbulence 去饱和后极淡铺一层，避免大面积纯色发"数字感" */
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.30'/%3E%3C/svg%3E");
+  background-size:180px 180px;
+  color:var(--ink); font-family:var(--f-sans);
+  line-height:1.7; -webkit-font-smoothing:antialiased;
   padding:0 0 env(safe-area-inset-bottom);
 }
 img{max-width:100%;height:auto}
-.wrap{max-width:600px;margin:0 auto;padding:22px 18px 40px}
-.head h1{font-size:clamp(21px,5.4vw,27px);line-height:1.3;margin:0 0 6px;letter-spacing:-.2px}
-.head p{margin:0;color:var(--ink2);font-size:14px}
-.block{margin-top:24px}
-.label{font-size:13px;color:var(--ink2);margin:0 0 10px;letter-spacing:.3px}
-.label b{color:var(--ink);font-weight:600}
+::selection{background:var(--accent-soft);color:var(--accent-deep)}
+.wrap{max-width:620px;margin:0 auto;padding:26px 20px 56px}
+
+/* ---------- 头部 ---------- */
+.hero{position:relative;padding:6px 0 0}
+.tape{
+  position:absolute;top:-13px;left:-8px;width:92px;height:25px;
+  background:linear-gradient(104deg,var(--tape),rgba(214,150,102,.46));
+  clip-path:polygon(4% 12%,96% 0,100% 88%,0 100%);
+  transform:rotate(-4deg);pointer-events:none;
+}
+.eyebrow{
+  margin:0 0 9px;font-size:11.5px;font-weight:600;letter-spacing:2.6px;
+  color:var(--accent);text-transform:uppercase;
+}
+.hero h1{
+  font-family:var(--f-hand);font-weight:400;
+  font-size:clamp(30px,8.2vw,40px);line-height:1.34;
+  margin:0 0 10px;letter-spacing:.5px;color:var(--ink);
+}
+.hero p.sub{margin:0;color:var(--ink2);font-size:var(--t-sm);line-height:1.75;max-width:26em}
+
+/* ---------- 分段 ---------- */
+.block{margin-top:30px}
+.step{display:flex;align-items:center;gap:9px;margin:0 0 12px}
+.step .dot{
+  width:21px;height:21px;border-radius:50%;flex:none;
+  background:var(--accent);color:#fff;font-size:11.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(221,110,66,.34);
+}
+.step b{font-size:var(--t-md);font-weight:600;letter-spacing:.2px}
+.step span.tip{margin-left:auto;font-size:var(--t-xs);color:var(--ink2)}
+
+/* ---------- 胶囊 ---------- */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{
-  border:1px solid var(--line);background:var(--card);color:var(--ink);
-  border-radius:999px;padding:8px 15px;font-size:14px;cursor:pointer;
-  font-family:inherit;transition:.16s;line-height:1.2;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  border-radius:999px;padding:9px 15px;font-size:var(--t-sm);cursor:pointer;
+  font-family:inherit;transition:transform .16s var(--ease),box-shadow .16s var(--ease),
+    border-color .16s var(--ease),background .16s var(--ease);
+  line-height:1.2;box-shadow:var(--sh-1);
 }
-.chip:hover{border-color:#DFC9B4}
-.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.chip:hover{border-color:#DCC4A9;transform:translateY(-1px);box-shadow:var(--sh-2)}
+.chip:active{transform:translateY(0)}
+.chip[aria-pressed="true"]{
+  background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;
+  box-shadow:0 4px 12px -4px rgba(221,110,66,.55);
+}
+
+/* ---------- 搜索 ---------- */
 .search{
-  width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;
-  padding:11px 14px;font-size:14px;font-family:inherit;color:var(--ink);outline:none;
+  width:100%;border:1px solid var(--line);background:var(--paper);
+  border-radius:var(--r-md);padding:12px 15px;font-size:var(--t-sm);
+  font-family:inherit;color:var(--ink);outline:none;
+  transition:border-color .16s,box-shadow .16s;box-shadow:var(--sh-1);
 }
-.search:focus{border-color:var(--accent)}
-.scene-panel{display:none;margin-top:10px;max-height:270px;overflow:auto;
-  border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px}
-.scene-panel.open{display:block}
+.search::placeholder{color:var(--ink3)}
+.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(221,110,66,.13)}
 .line-btn{
-  background:none;border:none;color:var(--accent);font-size:13px;font-family:inherit;
-  cursor:pointer;padding:8px 0 0;text-decoration:underline;text-underline-offset:3px;
+  background:none;border:none;color:var(--accent-deep);font-size:var(--t-xs);
+  font-family:inherit;cursor:pointer;padding:9px 0 0;font-weight:600;
+  text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;
+  text-decoration-color:rgba(180,78,40,.35);
 }
+.scene-panel{
+  display:none;margin-top:11px;max-height:280px;overflow:auto;
+  border:1px solid var(--line);border-radius:var(--r-md);background:var(--paper);
+  padding:14px;box-shadow:var(--sh-2);
+}
+.scene-panel.open{display:block}
+
+/* ---------- 儿歌主题：卡片式，取代平铺胶囊 ---------- */
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tcard{
+  display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:14px 14px 13px;cursor:pointer;text-align:left;font-family:inherit;
+  box-shadow:var(--sh-1);position:relative;
+  transition:transform .18s var(--ease),box-shadow .18s var(--ease),
+    border-color .18s var(--ease),background .18s var(--ease);
+}
+.tcard:hover{transform:translateY(-2px);box-shadow:var(--sh-2);border-color:#DCC4A9}
+.tcard .ic{color:var(--accent);margin-bottom:7px;display:flex}
+.tcard .tn{font-size:var(--t-sm);font-weight:600;color:var(--ink);line-height:1.4}
+.tcard .ts{font-size:11.5px;color:var(--ink2);line-height:1.5}
+.tcard[aria-pressed="true"]{
+  background:var(--accent-soft);border-color:var(--accent);
+  box-shadow:0 0 0 2px rgba(221,110,66,.15),var(--sh-2);
+}
+.tcard[aria-pressed="true"] .ic{color:var(--accent-deep)}
+/* 5 个卡片两列排会剩单数，让最后一个占满整行，避免右侧留空 */
+.theme-grid > .tcard:last-child:nth-child(odd){grid-column:1 / -1}
+
+/* ---------- 年龄：分段控件 ---------- */
+.seg{
+  display:flex;flex-wrap:nowrap;gap:4px;
+  background:#F5EADC;border:1px solid var(--line);border-radius:999px;padding:4px;
+}
+.seg .chip{
+  flex:1 1 0;min-width:0;
+  border:none;background:transparent;box-shadow:none;border-radius:999px;
+  padding:9px 2px;font-size:var(--t-sm);color:var(--ink2);justify-content:center;
+}
+.seg .chip:hover{transform:none;box-shadow:none;background:rgba(255,255,255,.55)}
+.seg .chip[aria-pressed="true"]{
+  background:var(--paper);color:var(--ink);font-weight:600;
+  box-shadow:0 1px 3px rgba(120,84,52,.18);
+}
+
+/* ---------- 主按钮 ---------- */
 .go{
-  width:100%;margin-top:26px;border:none;border-radius:16px;padding:17px;
-  background:var(--accent);color:#fff;font-size:17px;font-weight:600;
-  font-family:inherit;cursor:pointer;letter-spacing:.5px;
-  box-shadow:0 6px 18px rgba(224,118,75,.28);
+  width:100%;margin-top:36px;border:none;border-radius:var(--r-lg);padding:18px;
+  background:linear-gradient(135deg,#E8845A 0%,#CD5C2D 100%);color:#fff;
+  font-size:var(--t-lg);font-weight:600;font-family:inherit;cursor:pointer;
+  letter-spacing:.6px;position:relative;overflow:hidden;
+  box-shadow:0 10px 24px -8px rgba(205,92,45,.55),0 2px 6px rgba(205,92,45,.22);
+  transition:transform .16s var(--ease),box-shadow .16s var(--ease);
 }
-.go:active{transform:translateY(1px)}
-.hint{margin:12px 0 0;font-size:12.5px;color:var(--ink2);text-align:center}
-.result{margin-top:26px}
-.rhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
-.rhead h2{font-size:15px;margin:0;font-weight:600}
-.rhead span{font-size:12.5px;color:var(--ink2)}
+.go::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 58%);
+}
+.go:active{transform:translateY(1px) scale(.995)}
+.hint{
+  margin:13px auto 0;font-size:var(--t-xs);color:var(--ink2);
+  text-align:center;line-height:1.8;max-width:25em;text-wrap:pretty;
+}
+
+/* ---------- 结果：一张纸 + 虚线分隔 ---------- */
+.result{margin-top:34px;position:relative}
+.rhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:13px}
+.rhead h2{font-size:var(--t-md);margin:0;font-weight:600;letter-spacing:.2px}
+.rhead span{font-size:var(--t-xs);color:var(--ink2);flex:none}
+.sheet{
+  position:relative;background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:4px 18px;box-shadow:var(--sh-3);
+}
+/* 胶带压住纸的上沿，是"手账"感最省成本的一笔 */
+.sheet::before{
+  content:"";position:absolute;top:-11px;left:50%;width:96px;height:23px;
+  transform:translateX(-50%) rotate(-1.6deg);
+  background:linear-gradient(100deg,var(--tape),rgba(214,150,102,.44));
+  clip-path:polygon(2% 14%,98% 0,100% 86%,0 100%);
+  pointer-events:none;
+}
 .card{
-  background:var(--card);border:1px solid var(--line);border-radius:16px;
-  padding:15px 16px;margin-bottom:11px;position:relative;
+  padding:15px 0;border-bottom:1px dashed var(--line);position:relative;
+  animation:rise .42s var(--ease) both;
 }
-.card .top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.card:last-child{border-bottom:none}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.card .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .num{
-  width:21px;height:21px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
-  font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;
+  width:22px;height:22px;border-radius:7px;background:var(--accent-soft);
+  color:var(--accent-deep);font-size:var(--t-xs);font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex:none;
 }
-.turn{font-size:12px;color:var(--ink2);letter-spacing:.3px}
+.turn{
+  font-size:11.5px;color:var(--ink2);letter-spacing:.2px;
+  background:#F6EDE1;border-radius:999px;padding:2px 9px;
+}
 .say{
-  margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:9px;
-  width:31px;height:31px;font-size:14px;cursor:pointer;color:var(--accent);
+  margin-left:auto;border:1px solid var(--line);background:var(--paper);
+  border-radius:var(--r-sm);width:32px;height:32px;cursor:pointer;color:var(--accent-deep);
   display:flex;align-items:center;justify-content:center;flex:none;padding:0;
+  transition:background .16s,transform .16s var(--ease);
 }
 .say:hover{background:var(--accent-soft)}
-.en{font-size:19px;line-height:1.45;margin:0 0 6px;letter-spacing:-.1px;font-weight:500}
-.cn{font-size:13.5px;color:var(--ink2);margin:0}
-.acts{display:flex;gap:10px;margin-top:16px}
-.acts button{
-  flex:1;border:1px solid var(--line);background:var(--card);border-radius:13px;
-  padding:13px;font-size:14.5px;font-family:inherit;color:var(--ink);cursor:pointer;font-weight:500;
+.say:active{transform:scale(.94)}
+.en{
+  font-family:var(--f-serif);font-size:20px;line-height:1.5;
+  margin:0 0 6px;letter-spacing:-.1px;color:var(--ink);
 }
-.acts button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.acts button:active{opacity:.85}
-.foot{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);
-  font-size:12px;color:var(--ink2);line-height:1.75}
+.cn{font-size:var(--t-sm);color:var(--ink2);margin:0;line-height:1.7}
+
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts button{
+  flex:1;border:1px solid var(--line);background:var(--paper);border-radius:var(--r-md);
+  padding:14px;font-size:var(--t-sm);font-family:inherit;color:var(--ink);
+  cursor:pointer;font-weight:600;box-shadow:var(--sh-1);
+  transition:transform .16s var(--ease),box-shadow .16s var(--ease);
+}
+.acts button:hover{transform:translateY(-1px);box-shadow:var(--sh-2)}
+.acts button.primary{
+  background:var(--ink);border-color:var(--ink);color:#FFF9F1;
+  box-shadow:0 8px 18px -8px rgba(44,38,32,.5);
+}
+.acts button:active{transform:translateY(0);opacity:.9}
+
+.foot{
+  margin-top:44px;padding-top:18px;border-top:1px solid var(--line-2);
+  font-size:var(--t-xs);color:var(--ink2);line-height:1.9;
+}
 .toast{
-  position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(14px);
-  background:rgba(46,42,38,.92);color:#fff;font-size:13.5px;padding:10px 18px;
-  border-radius:11px;opacity:0;pointer-events:none;transition:.22s;z-index:9;white-space:nowrap;
+  position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(14px);
+  background:rgba(44,38,32,.94);color:#FFF9F1;font-size:var(--t-sm);
+  padding:11px 19px;border-radius:var(--r-md);opacity:0;pointer-events:none;
+  transition:.22s var(--ease);z-index:9;white-space:nowrap;
+  box-shadow:0 12px 28px -10px rgba(44,38,32,.6);
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (min-width:620px){.block{margin-top:44px}}
+/* 320-360px（iPhone SE 一线）：两列卡片会把副标题挤成两行，降单列 */
+@media (max-width:360px){
+  .theme-grid{grid-template-columns:1fr}
+  .theme-grid > .tcard:last-child:nth-child(odd){grid-column:auto}
+}
 @media (max-width:400px){
-  .en{font-size:17.5px}
-  .wrap{padding:18px 14px 34px}
+  .en{font-size:18.5px}
+  .wrap{padding:22px 16px 46px}
+  .theme-grid{gap:9px}
+  .tcard{padding:12px 12px 11px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <div class="head">
+  <div class="hero">
+    <span class="tape"></span>
+    <p class="eyebrow">Daily Phrases · 亲子口语</p>
     <h1>今天跟孩子说这 5 句</h1>
-    <p>选一个场景，或选一首儿歌的主题。句子来自真实口语库，不是现编的。</p>
+    <p class="sub">每天1个场景+5句话，亲子口语超轻松</p>
   </div>
 
   <div class="block">
-    <p class="label"><b>今天什么场景？</b></p>
+    <div class="step"><span class="dot">1</span><b>今天在做什么？</b></div>
     <div class="chips" id="quick"></div>
-    <div style="margin-top:10px">
+    <div style="margin-top:12px">
       <input class="search" id="q" type="search" placeholder="搜场景，比如：洗、剪、睡" autocomplete="off">
-      <button class="line-btn" id="allBtn" type="button">看全部 183 个场景</button>
+      <button class="line-btn" id="allBtn" type="button">看全部场景</button>
     </div>
     <div class="scene-panel" id="panel">
       <div class="chips" id="allScenes"></div>
@@ -266,13 +445,13 @@ img{max-width:100%;height:auto}
   </div>
 
   <div class="block">
-    <p class="label"><b>或者按儿歌主题</b></p>
-    <div class="chips" id="themes"></div>
+    <div class="step"><span class="dot">2</span><b>或者按儿歌主题</b><span class="tip">可选</span></div>
+    <div class="theme-grid" id="themes"></div>
   </div>
 
   <div class="block">
-    <p class="label"><b>孩子多大</b></p>
-    <div class="chips" id="ages"></div>
+    <div class="step"><span class="dot">3</span><b>孩子多大</b></div>
+    <div class="chips seg" id="ages"></div>
   </div>
 
   <button class="go" id="go" type="button">给我 5 句</button>
@@ -283,7 +462,7 @@ img{max-width:100%;height:auto}
       <h2 id="rtitle"></h2>
       <span id="rmeta"></span>
     </div>
-    <div id="cards"></div>
+    <div class="sheet"><div id="cards"></div></div>
     <div class="acts">
       <button type="button" id="again">换一组</button>
       <button type="button" class="primary" id="copy">复制这 5 句</button>
@@ -516,16 +695,45 @@ function renderQuick() {
   });
 }
 
+/* 主题图标：手绘细线，1.7 描边，与纸面质感一致。
+   顺序必须和 THEMES 一致，对不上会串图（第 N 个主题拿第 N 个图标）。 */
+var ICON = [
+  '<path d="M12 3.6c3.3 3.7 5.6 6.5 5.6 9.1a5.6 5.6 0 0 1-11.2 0c0-2.6 2.3-5.4 5.6-9.1z"/>',
+  '<path d="M20.2 14.6A8.2 8.2 0 0 1 9.4 3.8 8.6 8.6 0 1 0 20.2 14.6z"/>',
+  '<path d="M4 11.5h16c0 4.4-3.6 8-8 8s-8-3.6-8-8z"/><path d="M9.2 8.4c.9-.9.4-1.8 0-2.6"/>',
+  '<path d="M4.2 5.4h11.6v7.9H9.4L4.2 16.6z"/><path d="M8 9.2h4.2"/>',
+  // 原来这里是「圆头 + 一条弧」，缩到 20px 糊成一个小圆点，读起来像字母 i。
+  // 换成四肢张开的火柴人，小尺寸下轮廓仍然成立。
+  '<circle cx="12" cy="4.6" r="2.1"/><path d="M12 7.6v5.2"/><path d="M12 9.2 8.6 11.4"/>' +
+    '<path d="M12 9.2 15.4 11.4"/><path d="M12 12.8 9.6 19"/><path d="M12 12.8 14.4 19"/>'
+];
+
+function themeCard(t, i) {
+  var b = el("button", "tcard");
+  b.type = "button";
+  b.setAttribute("aria-pressed", state.theme === i ? "true" : "false");
+  var ic = el("span", "ic");
+  ic.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" ' +
+    'stroke-linejoin="round">' + (ICON[i] || ICON[0]) + '</svg>';
+  b.appendChild(ic);
+  var parts = t[0].split(" · ");
+  b.appendChild(el("span", "tn", parts[0]));
+  b.appendChild(el("span", "ts", t[3] || parts[1] || ""));
+  b.addEventListener("click", function () {
+    state.theme = (state.theme === i ? -1 : i);
+    state.scene = t[1] || "";
+    state.variant = 0; state.used = {};
+    renderQuick(); renderThemes(); renderAll(document.getElementById("q").value); lift();
+  });
+  return b;
+}
+
 function renderThemes() {
   var box = document.getElementById("themes");
   box.innerHTML = "";
   DATA.themes.forEach(function (t, i) {
-    box.appendChild(chip(t[0], state.theme === i, function () {
-      state.theme = (state.theme === i ? -1 : i);
-      state.scene = t[1] || "";
-      state.variant = 0; state.used = {};
-      renderQuick(); renderThemes(); renderAll(document.getElementById("q").value); lift();
-    }));
+    box.appendChild(themeCard(t, i));
   });
 }
 
@@ -590,6 +798,7 @@ function draw() {
     if (!r) return;
     shown++;
     var c = el("div", "card");
+    c.style.animationDelay = ((shown - 1) * 55) + "ms";
     var top = el("div", "top");
     top.appendChild(el("div", "num", String(i + 1)));
     top.appendChild(el("div", "turn", DATA.t[r.turn]));
@@ -656,6 +865,8 @@ renderAll("");
 document.getElementById("foot").textContent = "共 " + ROWS.length + " 句口语，来自 " +
   DATA.s.length + " 个生活场景。";
 
+// 场景数是现算的。原来写死 183，语料一变就对不上。
+document.getElementById("allBtn").textContent = "看全部 " + DATA.s.length + " 个场景";
 document.getElementById("allBtn").addEventListener("click", function () {
   var p = document.getElementById("panel");
   p.className = p.className.indexOf("open") >= 0 ? "scene-panel" : "scene-panel open";
