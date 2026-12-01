@@ -4,7 +4,7 @@
  *
  *   node test_page.js
  *
- * 为什么不用肉眼看：这个页面有 183 个场景 × 4 个年龄 + 5 个主题 × 4 个年龄
+ * 为什么不用肉眼看：这个页面有 183 个场景 × 4 个年龄 + 5 首儿歌 × 4 个年龄
  * = 752 种组合。靠手点是点不完的，而"某几个组合只有 4 句"这种问题
  * 恰恰只在长尾组合里出现。
  *
@@ -47,9 +47,11 @@ const store = {};
 const document = {
   getElementById(id) { if (!store[id]) store[id] = mkEl("div"); return store[id]; },
   createElement(t) { return mkEl(t); },
-  /* 主题图标改用 createElementNS 构造（避开 innerHTML 的 XSS 检查），
-     桩必须同口径实现，否则 renderThemes 一跑就 TypeError。 */
+  /* 儿歌图标改用 createElementNS 构造（避开 innerHTML 的 XSS 检查），
+     桩必须同口径实现，否则 renderSongs 一跑就 TypeError。 */
   createElementNS(ns, t) { const e = mkEl(t); e.namespaceURI = ns; return e; },
+  /* renderSongs 用 querySelectorAll 同步"全部歌名"列表的选中态 */
+  querySelectorAll() { return []; },
   body: mkEl("body"),
   addEventListener() {},
   execCommand() { return true; },
@@ -77,10 +79,10 @@ let minWords = 99, maxWords = 0, wordsSum = 0, wordCount = 0;
 const brands = [];
 const BRAND = ["sss", "super simple", "小小优趣", "小彼恩", "毛毛虫", "彩虹兔"];
 
-function check(kind, label, scene, theme, age) {
+function check(kind, label, scene, song, age) {
   total++;
   state.scene = scene || "";
-  state.theme = theme;
+  state.song = song;
   state.age = age;
   state.variant = 0;
   state.used = {};
@@ -116,8 +118,11 @@ function check(kind, label, scene, theme, age) {
 DATA.s.forEach(function (sc) {
   for (let a = 0; a < DATA.a.length; a++) check("场景", sc, sc, -1, a);
 });
-DATA.themes.forEach(function (t, i) {
-  for (let a = 0; a < DATA.a.length; a++) check("主题", t[0], t[1] || "", i, a);
+/* 歌名本身也是 DATA.s 里的一项，上面那一轮已经按"场景"跑过；这里再按
+   state.song 跑一遍，验证的是走歌单入口时取句的下标对得上（歌单里存的是
+   scene 下标，串了就会出成另一首歌的句子） */
+DATA.songs.forEach(function (t, i) {
+  for (let a = 0; a < DATA.a.length; a++) check("儿歌", t[0], "", i, a);
 });
 
 console.log("组合总数：" + total);

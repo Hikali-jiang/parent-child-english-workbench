@@ -145,27 +145,26 @@ CN_CHAR = re.compile(r"[\u4e00-\u9fff]")
 QUICK_SCENES = ["吃饭", "洗香香", "穿衣服", "换尿布", "说晚安", "坐安全座椅",
                 "剪指甲", "上厕所", "散步", "吃水果", "抱宝宝", "梳头发"]
 
-# 儿歌主题入口：只用语料真的撑得起来的主题。
-# 踩过的坑：counting / cognitive 两个标签全库只有 5 句（「这个给你/这个给我」），
-# 挂成「颜色数字歌」会给出 4 句残缺卡。宁可不给入口，也不给半成品。
-# 第 4 位是副标题：卡片式入口只有主标题会显得空，副标题顺带告诉妈妈
-# 点进去大概会拿到什么词，比让她盲点更省事。
-# 第 5 位是「这个主题常配的儿歌名」，显示在卡片上。
-# 前 4 首的曲名**就是语料里的一个 scene**（来自儿歌页，标题即歌名），
-# 点主题仍按标签取句，不是取这首歌——歌名在这里是"关联曲目"，不是内容承诺。
-# 洗澡那首是补的：语料里没有洗澡的儿歌页，用了同曲调的传统洗手歌补位。
-THEMES = [
-    ("洗澡 · 身体部位", "洗香香", ["hygiene", "bath"], "洗、泡泡、身体部位",
-     "This Is the Way We Wash Our Hands"),
-    ("睡前歌", "说晚安", ["sleep", "bedtime"], "晚安、关灯、盖被子",
-     "This Is the Way We Go to Bed"),
-    ("食物歌", "吃饭", ["food", "mealtime"], "吃、喝、还要、饱了",
-     "Are You Hungry?"),
-    ("社交 · 礼貌", "", ["social", "turn-taking"], "谢谢、轮流、请",
-     "One for You, One for Me"),
-    ("身体小动作", "", ["movement"], "拍手、跺脚、跳一跳",
-     "Red Light, Green Light"),
+# 儿歌入口改成"按歌名选歌"。
+# 歌单不写死在这儿：语料里凡 source 带「儿歌」的行，其 scene 标题就是歌名
+# （儿歌页的标题即曲名），所以歌名本来就已经是一个 scene，点一首歌就等于
+# 进它自己的场景取句，不用另建一份歌单、也不会出现"歌名指向不存在的内容"。
+#
+# 图标不是"一首一个"，而是按主题标签盖的分类戳：现在 5 个图标，以后歌加到
+# 50 首也不会需要 50 张不同的画。标签全对不上的落到默认那个（说话的泡泡）——
+# 唱歌本来就是说话，这个兜底不会读错意思。
+SONG_ICON_RULES = [
+    (("bath", "hygiene", "wash", "body", "grooming"), 0),           # 浴缸
+    (("sleep", "bedtime", "nap", "self-soothing"), 1),               # 月亮
+    (("food", "mealtime", "drink", "feeding"), 2),                   # 碗
+    (("social", "turn-taking", "manners", "greeting",
+      "interaction", "affection", "attachment", "peekaboo"), 3),    # 说话的泡泡
+    (("movement", "instruction", "listening", "play", "toys"), 4),   # 跳起来
 ]
+SONG_ICON_DEFAULT = 3
+# 页面上"已收录 N / 50 首"的分母。也是提醒：这个数字是真要补齐的，
+# 不是装饰——所以它由常量算，不靠文案里手写。
+SONG_TOTAL = 50
 
 
 def load_corpus():
@@ -173,6 +172,9 @@ def load_corpus():
     scenes, tags = [], []
     s_idx, g_idx = {}, {}
     out = []
+    # 儿歌页：scene 名即歌名。这里只收集"哪些 scene 是儿歌"和它们的标签，
+    # 顺序按语料出现顺序，页面上的歌单也照这个顺序排。
+    songs, song_at = [], {}
     for r in rows:
         sc = r["scene"]
         if sc not in s_idx:
@@ -196,6 +198,11 @@ def load_corpus():
             continue
         if not CN_END.search(cn) and len(CN_CHAR.findall(cn)) < len(en.split()):
             continue
+        if "儿歌" in r["source"]:
+            if sc not in song_at:
+                song_at[sc] = len(songs)
+                songs.append([sc, set()])
+            songs[song_at[sc]][1].update(row_tags)
         out.append([
             s_idx[sc],
             AGES.index(r["age_band"]) if r["age_band"] in AGES else 2,
@@ -204,7 +211,7 @@ def load_corpus():
             en,
             cn,
         ])
-    return scenes, tags, out
+    return scenes, tags, out, songs
 
 
 def load_fallback():
@@ -225,8 +232,21 @@ def load_fallback():
 
 
 def main():
-    scenes, tags, rows = load_corpus()
+    scenes, tags, rows, song_list = load_corpus()
     groups, fb = load_fallback()
+
+    # 歌单条目：[歌名, 图标号, 句数, scene 下标]
+    # 句数放在卡上没显示（卡上只有英文歌名），但结果区的"N 句候选"用它，
+    # 也方便以后要显示"5 句"时不用再改数据结构。
+    songs = []
+    for name, tset in song_list:
+        si = scenes.index(name)
+        ic = SONG_ICON_DEFAULT
+        for keys, idx in SONG_ICON_RULES:
+            if tset & set(keys):
+                ic = idx
+                break
+        songs.append([name, ic, sum(1 for r in rows if r[0] == si), si])
 
     data = {
         "s": scenes,
@@ -239,7 +259,9 @@ def main():
         "gb": [[list(k), g] for k, g in GROUP_BY_SCENE],
         "gt": [[list(k), g] for k, g in GROUP_BY_TAG],
         "quick": [s for s in QUICK_SCENES if s in scenes],
-        "themes": [[n, sc, tg, sub, song] for n, sc, tg, sub, song in THEMES],
+        "songs": songs,
+        "songTotal": SONG_TOTAL,
+        "songIconDefault": SONG_ICON_DEFAULT,
     }
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
@@ -375,39 +397,70 @@ img{max-width:100%;height:auto}
 }
 .scene-panel.open{display:block}
 
-/* ---------- 儿歌主题 ---------- */
-.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tcard{
-  display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+/* ---------- 儿歌：横滑歌单 ---------- */
+/* 按歌名选歌，所以这里是"歌单"不是"分类卡"：一行横滑、卡上只有英文歌名。
+   右边缘不留内边距，最后一张会切在屏幕边上——这是免费又准确的横滑提示，
+   比加一排小圆点或"→"箭头都省。 */
+.rail{
+  display:flex;gap:9px;
+  overflow-x:auto;overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  margin-right:-20px;padding:2px 20px 2px 0;
+  scrollbar-width:none;
+}
+.rail::-webkit-scrollbar{display:none}
+.song{
+  flex:0 0 auto;width:132px;scroll-snap-align:start;
+  display:flex;flex-direction:column;gap:7px;
   background:var(--panel);border:0;border-radius:var(--r-md);
-  padding:14px 14px 13px;cursor:pointer;text-align:left;font-family:inherit;
-  font-size:var(--t-2);position:relative;
+  padding:10px 11px 11px;min-height:92px;
+  cursor:pointer;text-align:left;font-family:inherit;
   transition:transform .18s var(--ease),background .18s var(--ease);
 }
-.tcard:hover{transform:translateY(-2px);background:#F1E2CB}
-.tcard .ic{color:var(--accent);margin-bottom:3px;margin-left:-5px;display:flex}
-.tcard .tn{font-size:var(--t-2);font-weight:600;color:var(--ink);line-height:1.4}
-.tcard .ts{font-size:var(--t-1);color:var(--ink2);line-height:1.5}
-/* 关联儿歌：英文衬线体（页面里英文句子用同一套），比关键词再轻一档颜色，
-   避免和主题名抢注意力。音符单独一段，方便小屏换行时不把歌名拆断 */
-.tcard .tsong{
-  display:flex;align-items:baseline;gap:3px;margin-top:4px;
-  font-size:var(--t-1);color:var(--accent-ink);line-height:1.45;
-}
-.tcard .tsong i{font-style:normal;font-size:9px;opacity:.75;flex:none}
-.tcard .tsong em{
-  font-family:var(--f-serif);font-style:normal;letter-spacing:.1px;
-  min-width:0;
-  /* 长歌名（This Is the Way We Wash Our Hands）会折成两行，
-     默认断法是第一行塞满、第二行剩一个词。balance 让两行长度接近。
-     不支持的浏览器忽略，退化成普通断行，不会坏 */
+.song:hover{transform:translateY(-2px);background:#F1E2CB}
+.song:active{transform:translateY(0)}
+/* 图标 = 分类戳（洗澡/睡前/吃饭/社交/动作），不是"这首歌的插画"。
+   卡片小，图标也从 38 收到 30，笔画宽度靠 viewBox 等比缩，不加粗。 */
+.song .ic{color:var(--accent);display:flex;margin-left:-4px;flex:none}
+.song em{
+  font-family:var(--f-serif);font-style:normal;
+  font-size:var(--t-2);line-height:1.34;color:var(--ink);letter-spacing:.1px;
+  margin-top:auto;
+  /* 长歌名（This Is the Way We Go to Bed）在 110px 里会折三行，
+     默认断法是最后一行剩一个孤词。balance 让各行长度接近 */
   text-wrap:balance;
 }
-.tcard[aria-pressed="true"]{background:var(--paper)}
-.tcard[aria-pressed="true"] .tn{color:var(--accent-ink)}
-.tcard[aria-pressed="true"] .ic{color:var(--accent-deep)}
-/* 5 个卡片两列排会剩单数，让最后一个占满整行，避免右侧留空 */
-.theme-grid > .tcard:last-child:nth-child(odd){grid-column:1 / -1}
+/* 选中态沿用胶囊的规矩：点亮成纸面 + 强调色文字，不再加边框或对勾 */
+.song[aria-pressed="true"]{background:var(--paper)}
+.song[aria-pressed="true"] em{color:var(--accent-ink)}
+.song[aria-pressed="true"] .ic{color:var(--accent-deep)}
+.rail-foot{
+  display:flex;align-items:baseline;justify-content:space-between;
+  gap:10px;margin-top:10px;
+}
+/* 这行是元信息，不是装饰。用 ink3（#8B8073）在奶油底上只有 3.5:1，
+   12px 小字撑不住，退一档到 ink2 */
+.rail-foot span{font-size:var(--t-1);color:var(--ink2)}
+.more{
+  background:none;border:0;padding:0;font-family:inherit;
+  font-size:var(--t-1);font-weight:600;color:var(--accent-ink);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;
+  text-decoration-color:rgba(154,63,25,.35);
+}
+/* 全部歌名（50 首才用得上）：纸面上排成一列，靠行距分组，不用分隔线 */
+.song-list{
+  display:none;margin-top:11px;
+  background:var(--paper);border-radius:var(--r-md);
+  padding:12px 14px;max-height:280px;overflow:auto;
+}
+.song-list.open{display:block}
+.song-list button{
+  display:block;width:100%;background:none;border:0;padding:4px 0;
+  font-family:var(--f-serif);font-size:var(--t-2);color:var(--ink);
+  text-align:left;cursor:pointer;line-height:1.5;
+}
+.song-list button:hover{color:var(--accent-ink)}
+.song-list button[aria-pressed="true"]{color:var(--accent-ink);font-weight:600}
 
 /* ---------- 年龄：分段控件 ---------- */
 .seg{
@@ -520,15 +573,11 @@ img{max-width:100%;height:auto}
 
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 @media (min-width:620px){.block{margin-top:44px}}
-/* 320-360px（iPhone SE 一线）：两列卡片会把副标题挤成两行，降单列 */
-@media (max-width:360px){
-  .theme-grid{grid-template-columns:1fr}
-  .theme-grid > .tcard:last-child:nth-child(odd){grid-column:auto}
-}
 @media (max-width:400px){
   .wrap{padding:22px 16px 46px}
-  .theme-grid{gap:9px}
-  .tcard{padding:12px 12px 11px}
+  /* wrap 的左右内边距降到 16，歌单的出血量要跟着改，否则右边多出 4px 白边 */
+  .rail{margin-right:-16px;padding-right:16px}
+  .song{width:124px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
@@ -568,9 +617,14 @@ img{max-width:100%;height:auto}
     </div>
   </div>
 
-  <div class="block">
-    <div class="step"><b>或者按儿歌主题</b><span class="tip">可选</span></div>
-    <div class="theme-grid" id="themes"></div>
+  <div class="block" id="songSec">
+    <div class="step"><b>或者挑首儿歌</b><span class="tip">可选</span></div>
+    <div class="rail" id="rail"></div>
+    <div class="rail-foot">
+      <span id="songCount"></span>
+      <button class="more" id="songAll" type="button" hidden></button>
+    </div>
+    <div class="song-list" id="songList"></div>
   </div>
 
   <div class="block">
@@ -609,7 +663,9 @@ img{max-width:100%;height:auto}
 var AGE_LABEL = ["0-1 岁", "1-2 岁", "2-3 岁", "3-6 岁"];
 var TERM_CN = /[。！？!?…”"'）)】」』~～]$/;
 
-var state = { scene: "", theme: -1, age: 2, variant: 0, used: {} };
+/* song 和 scene 互斥：点歌就把 scene 清空，点场景就把 song 置 -1。
+   两者同时有值会让"结果标题到底取哪个"变成隐性规则，早删早省事 */
+var state = { scene: "", song: -1, age: 2, variant: 0, used: {} };
 var ROWS = [];
 
 function buildRows() {
@@ -656,9 +712,10 @@ function matchScene(key) {
   return { rows: out, names: names };
 }
 
-function themeKeys() {
-  if (state.theme < 0) return null;
-  return DATA.themes[state.theme][2];
+function songRows(si) {
+  var out = [], i;
+  for (i = 0; i < ROWS.length; i++) if (ROWS[i].s === si) out.push(ROWS[i]);
+  return out;
 }
 
 function groupFor(tags, sceneName) {
@@ -714,25 +771,30 @@ function rowsWithTags(tags) {
 function compose() {
   var i, j;
 
-  /* 1. 场景池 */
-  var sc = state.scene ? matchScene(state.scene) : { rows: [], names: [] };
+  /* 1. 句子来源池。选歌时不走 matchScene 的模糊匹配——歌名里带标点和
+        大小写差异，模糊匹配可能把别的场景一起捞进来。直接用 scene 下标取，
+        保证"点哪首就只出哪首"。 */
+  var sc;
+  if (state.song >= 0) {
+    sc = { rows: songRows(DATA.songs[state.song][3]), names: [DATA.songs[state.song][0]] };
+  } else if (state.scene) {
+    sc = matchScene(state.scene);
+  } else {
+    sc = { rows: [], names: [] };
+  }
   var sceneRows = sc.rows;
   var sceneName = sc.names.length ? sc.names[0] : "";
 
-  /* 2. 标签池：优先用场景自带的标签；纯主题模式下用主题指定的标签。
-        这个池子不管有没有选主题都要建——第 1～3 轮缺句时靠它跨场景借。 */
+  /* 2. 标签池：用选中场景/儿歌自带的标签。这个池子不管选没选都要建——
+        第 1～3 轮缺句时靠它跨场景借，歌只有 5-10 句，缺轮是常态。 */
   var tagSet = {}, tagList = [];
-  var themeTags = themeKeys() || [];
-  if (themeTags.length) {
-    for (i = 0; i < themeTags.length; i++) tagSet[themeTags[i]] = 1;
-  }
   for (i = 0; i < sceneRows.length; i++) {
     for (j = 0; j < sceneRows[i].g.length; j++) tagSet[DATA.g[sceneRows[i].g[j]]] = 1;
   }
   for (var t in tagSet) if (tagSet.hasOwnProperty(t)) tagList.push(t);
 
-  var themeRows = rowsWithTags(tagList);
-  if (!sceneRows.length) sceneRows = themeRows;
+  var tagRows = rowsWithTags(tagList);
+  if (!sceneRows.length) sceneRows = tagRows;
 
   var grp = groupFor(tagList, sceneName || (state.scene || ""));
 
@@ -742,8 +804,8 @@ function compose() {
     same = [];
     for (i = 0; i < sceneRows.length; i++) if (sceneRows[i].t === turn) same.push(sceneRows[i]);
 
-    var them = [];
-    for (i = 0; i < themeRows.length; i++) if (themeRows[i].t === turn) them.push(themeRows[i]);
+    var near = [];
+    for (i = 0; i < tagRows.length; i++) if (tagRows[i].t === turn) near.push(tagRows[i]);
 
     fbk = [];
     for (i = 0; i < DATA.f.length; i++) {
@@ -765,11 +827,17 @@ function compose() {
       }
     }
 
-    /* 第 4、5 轮是套话，兜底比跨场景更贴；第 1～3 轮必须带场景内容，跨场景排在兜底前 */
-    var formulaic = turn >= 3;
+    /* 第 4、5 轮是套话，兜底比跨场景更贴；第 1～3 轮必须带场景内容，跨场景排在兜底前。
+       选歌是例外：歌是"一整首"的单位，别的场景借来的句子会和歌打架——实测
+       「Red Light, Green Light」的"给选择"借到了"要不要洗澡"，因为两句都归在
+       instruction 标签下。宁可给通用骨架句，也不让一首歌里冒出别的场景。
+       顺带一个好处：缺句多的歌，结果区会老实标出"N 句通用句式"。 */
+    var sing = state.song >= 0;
+    var formulaic = turn >= 3 || sing;
     if (same.length) { level = "同场景"; cands = same; }
     else if (formulaic && fbk.length) { level = "兜底"; cands = fbk; }
-    else if (them.length) { level = "同主题"; cands = them; }
+    else if (sing && basic.length) { level = "兜底"; cands = basic; }
+    else if (near.length) { level = "同标签"; cands = near; }
     else if (fbk.length) { level = "兜底"; cands = fbk; }
     else if (basic.length) { level = "兜底"; cands = basic; }
     else { level = "无"; cands = []; }
@@ -791,8 +859,7 @@ function compose() {
 
   return {
     rows: out,
-    title: sc.names.length ? sc.names.join("、") :
-           (state.theme >= 0 ? DATA.themes[state.theme][0] : (state.scene || "")),
+    title: sc.names.length ? sc.names.join("、") : (state.scene || ""),
     notes: notes,
     hits: sceneRows.length
   };
@@ -818,19 +885,19 @@ function renderQuick() {
   var box = document.getElementById("quick");
   box.innerHTML = "";
   DATA.quick.forEach(function (name) {
-    box.appendChild(chip(name, state.scene === name && state.theme < 0, function () {
-      state.scene = name; state.theme = -1; state.variant = 0; state.used = {};
-      renderQuick(); renderThemes(); renderAll(""); lift();
+    box.appendChild(chip(name, state.scene === name && state.song < 0, function () {
+      state.scene = name; state.song = -1; state.variant = 0; state.used = {};
+      renderQuick(); renderSongs(); renderAll(""); lift();
     }));
   });
 }
 
-/* 主题图标：手绘蜡笔，不是线性图标库。
+/* 儿歌图标：手绘蜡笔，不是线性图标库。
    每个图标三道叠涂 —— 下笔（宽/淡/偏移）→ 中间（带 dasharray，顶出笔宽起伏）
-   → 收笔（窄/实）。单道等宽 stroke 在 38px 下就是"矢量感"的来源；
+   → 收笔（窄/实）。单道等宽 stroke 在 30-38px 下就是"矢量感"的来源；
    蜡笔的识别特征恰恰是**笔宽不均**，SVG 不能沿路径改宽度，就用一道
    带 dasharray 的中层去顶出鼓包。
-   顺序必须和 THEMES 一致，对不上会串图。 */
+   这里的顺序 = SONG_ICON_RULES 里的编号，对不上会串图。 */
 var ICON = [
   /* 洗澡：浴缸 + 龙头 + 泡泡。泡泡 r1.4-1.9，再大就读成"锅里煮东西" */
   {thick:['M9 25.5h26v4.6a13.2 13.2 0 0 1-26 0z',
@@ -849,11 +916,12 @@ var ICON = [
    thin:['M8.6 22.6c4.4 1.6 8.9 2.4 13.4 2.4s9-.8 13.4-2.4',
          'M17.6 17.8c-1.9-2.3 1.9-3.5 0-6',
          'M24.4 17.4c-1.7-2 1.7-3.1 0-5.3']},
-  /* 社交：气泡 + 抬头看的孩子。气泡里的三个点在 26px 下糊成一团，改两条横线 */
-  {thick:['M18.6 8.6h15.6a4.6 4.6 0 0 1 0 9.2h-6l-4.6 5.4v-5.4h-5a4.6 4.6 0 0 1 0-9.2z',
-          'M13.4 26.2a4.8 4.8 0 1 1 .1 0',
-          'M13.4 33.8c-3.8 0-7 2-7 4.8h14c0-2.8-3.2-4.8-7-4.8z'],
-   thin:['M23.4 13.2h6.4', 'M23.4 16.4h4.2']},
+  /* 社交：一个带尾巴的气泡 + 两行"话"。
+     原来是「气泡 + 抬头看的孩子」，38px 下成立；缩到歌卡的 30px 后，
+     孩子的圆头和气泡的左下角粘成一团，读作一个带小土堆的怪东西。
+     去掉孩子、把气泡放大到几乎撑满网格，反而在 30px 下一眼就认得出。 */
+  {thick:['M12 11h20a7 7 0 0 1 0 14h-5l-6.5 7V25H12a7 7 0 0 1 0-14z'],
+   thin:['M17 16.2h11', 'M17 20.2h7.5']},
   /* 身体动作：举手跳起来的小人（原来这里是火柴人，改掉 T 字姿势） */
   {thick:['M22 8.2a3.1 3.1 0 1 1 .1 0',
           'M22 11.8v8.6',
@@ -882,11 +950,14 @@ function svgGroup(attrs, paths) {
   return g;
 }
 
-function iconSVG(a) {
+/* size 默认 38；歌卡里用 30。viewBox 固定 44，缩小时笔画跟着等比变细，
+   这里不为了"看起来一样重"去加 stroke-width——那会让图标在 30px 下糊成一团 */
+function iconSVG(a, size) {
+  var px = String(size || 38);
   var svg = document.createElementNS(SVGNS, "svg");
   svg.setAttribute("viewBox", "0 0 44 44");
-  svg.setAttribute("width", "38");
-  svg.setAttribute("height", "38");
+  svg.setAttribute("width", px);
+  svg.setAttribute("height", px);
   svg.setAttribute("fill", "none");
   svg.setAttribute("stroke-linecap", "round");
   svg.setAttribute("stroke-linejoin", "round");
@@ -909,40 +980,78 @@ function iconSVG(a) {
   return svg;
 }
 
-function themeCard(t, i) {
-  var b = el("button", "tcard");
+/* 一行横滑在 390px 上能露出七张卡，都看得见时"全部"就是个死胡同。
+   歌数超过这个值，出口才自己长出来 */
+var RAIL_MAX = 7;
+
+/* 歌卡：图标（分类戳）+ 英文歌名。只有歌名，没有中文注解——
+   妈妈认的是曲调，歌名是唯一的钥匙；再加一行中文解释反而让她多读一行
+   才能确认"是不是那首"。 */
+function songCard(t, i) {
+  var b = el("button", "song");
   b.type = "button";
-  b.setAttribute("aria-pressed", state.theme === i ? "true" : "false");
+  b.setAttribute("aria-pressed", "false");
   var ic = el("span", "ic");
-  ic.appendChild(iconSVG(ICON[i] || ICON[0]));
+  ic.appendChild(iconSVG(ICON[t[1]] || ICON[DATA.songIconDefault], 30));
   b.appendChild(ic);
-  var parts = t[0].split(" · ");
-  b.appendChild(el("span", "tn", parts[0]));
-  b.appendChild(el("span", "ts", t[3] || parts[1] || ""));
-  /* 关联儿歌名。用英文衬线体 + 音符，和中文黑体分层；aria 里标成「关联儿歌」
-     而不是「点击播放」，避免读屏用户以为是播放控件 */
-  if (t[4]) {
-    var sg = el("span", "tsong");
-    var note = el("i", "", "\u266a");
-    note.setAttribute("aria-hidden", "true");   /* 音符是装饰，别让读屏念出来 */
-    sg.appendChild(note);
-    sg.appendChild(el("em", "", t[4]));
-    b.appendChild(sg);
-  }
-  b.addEventListener("click", function () {
-    state.theme = (state.theme === i ? -1 : i);
-    state.scene = t[1] || "";
-    state.variant = 0; state.used = {};
-    renderQuick(); renderThemes(); renderAll(document.getElementById("q").value); lift();
-  });
+  b.appendChild(el("em", "", t[0]));
+  b.addEventListener("click", function () { selectSong(i); });
   return b;
 }
 
-function renderThemes() {
-  var box = document.getElementById("themes");
-  box.innerHTML = "";
-  DATA.themes.forEach(function (t, i) {
-    box.appendChild(themeCard(t, i));
+function selectSong(i) {
+  state.song = (state.song === i ? -1 : i);
+  state.scene = "";
+  state.variant = 0; state.used = {};
+  renderQuick(); renderSongs(); renderAll(document.getElementById("q").value); lift();
+}
+
+/* 歌单建一次就不再重建：横滑到第 8 张时点一下，innerHTML 清空会把
+   scrollLeft 打回 0，用户会以为列表跳了。选中态只改 aria-pressed。 */
+function renderSongs() {
+  var box = document.getElementById("rail");
+  if (!DATA.songs.length) {
+    document.getElementById("songSec").style.display = "none";
+    return;
+  }
+  if (!box.children.length) {
+    DATA.songs.forEach(function (t, i) { box.appendChild(songCard(t, i)); });
+    buildSongList();
+    var n = DATA.songs.length;
+    document.getElementById("songCount").textContent =
+      "已收录 " + n + (n < DATA.songTotal ? " / " + DATA.songTotal : "") + " 首";
+    /* 一行横滑能露出七八首，全都看得见时"全部"按钮就是个死胡同，
+       干脆不出现；等歌过了一行再自己长出来 */
+    if (n > RAIL_MAX) {
+      var btn = document.getElementById("songAll");
+      btn.hidden = false;
+      btn.textContent = "全部 " + n + " 首";
+      btn.addEventListener("click", function () {
+        var p = document.getElementById("songList");
+        var open = p.className.indexOf("open") < 0;
+        p.className = open ? "song-list open" : "song-list";
+        btn.textContent = open ? "收起来" : "全部 " + n + " 首";
+      });
+    }
+  }
+  var i, k = 0;
+  for (i = 0; i < box.children.length; i++) {
+    box.children[i].setAttribute("aria-pressed", state.song === i ? "true" : "false");
+  }
+  var list = document.querySelectorAll("#songList button");
+  for (i = 0; i < list.length; i++) {
+    list[i].setAttribute("aria-pressed", state.song === i ? "true" : "false");
+  }
+}
+
+function buildSongList() {
+  var box = document.getElementById("songList");
+  DATA.songs.forEach(function (t, i) {
+    var b = el("button", "", t[0]);
+    b.type = "button";
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () { selectSong(i); });
+    box.appendChild(b);
   });
 }
 
@@ -964,9 +1073,9 @@ function renderAll(kw) {
   var k = (kw || "").trim();
   DATA.s.forEach(function (name, i) {
     if (k && name.indexOf(k) < 0) return;
-    box.appendChild(chip(name.replace(/（.*?）/g, ""), state.scene === name && state.theme < 0, function () {
-      state.scene = name; state.theme = -1; state.variant = 0; state.used = {};
-      renderQuick(); renderThemes(); renderAll(document.getElementById("q").value); lift();
+    box.appendChild(chip(name.replace(/（.*?）/g, ""), state.scene === name && state.song < 0, function () {
+      state.scene = name; state.song = -1; state.variant = 0; state.used = {};
+      renderQuick(); renderSongs(); renderAll(document.getElementById("q").value); lift();
     }));
   });
   if (!box.children.length) box.appendChild(el("span", "label", "没有匹配的场景，换个词试试"));
@@ -1068,7 +1177,7 @@ function fallbackCopy(text) {
 /* ---------- 启动 ---------- */
 buildRows();
 renderQuick();
-renderThemes();
+renderSongs();
 renderAges();
 renderAll("");
 document.getElementById("foot").textContent = "共 " + ROWS.length + " 句口语，来自 " +
@@ -1086,7 +1195,7 @@ document.getElementById("q").addEventListener("input", function () {
 });
 document.getElementById("go").addEventListener("click", function () {
   state.variant = 0; state.used = {};
-  if (!state.scene && state.theme < 0) { state.scene = "吃饭"; renderQuick(); }
+  if (!state.scene && state.song < 0) { state.scene = "吃饭"; renderQuick(); }
   draw();
   document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
 });
