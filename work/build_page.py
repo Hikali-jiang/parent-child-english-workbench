@@ -428,7 +428,7 @@ img{max-width:100%;height:auto}
   <div class="hero">
     <span class="tape"></span>
     <p class="eyebrow">Daily Phrases · 亲子口语</p>
-    <h1>今天跟孩子说这 5 句</h1>
+    <h1>亲子英语智能库</h1>
     <p class="sub">每天1个场景+5句话，亲子口语超轻松</p>
   </div>
 

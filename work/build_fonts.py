@@ -40,7 +40,7 @@ UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
 #   霞鹜文楷    最温和，但不在 Google Fonts，分片下载标题 9 字要 234KB，性价比不成立
 # 中文手写体只给一级标题用，字号 30-40px，圆体在这个尺寸下不会糊。
 HAND_FAMILY = "ZCOOL+KuaiLe"
-HAND_CHARS = "今天跟孩子说这5句每日亲子口语选一个场景或儿歌就好"
+HAND_CHARS = "亲子英语智能库今天跟孩子说这5句每日口语选一个场景或儿歌就好"
 
 # 英文衬线只给句子本身用。这个页面里英文就是主体内容，值得单独配字。
 SERIF_FAMILY = "Fraunces:wght@400"
@@ -91,7 +91,7 @@ def main():
 
     hand = fetch(HAND_FAMILY, HAND_CHARS)
     serif = fetch(SERIF_FAMILY, latin)
-    print(f"纸墨行 {sum(len(b) for b in hand)/1024:.1f}KB  "
+    print(f"标题体 {sum(len(b) for b in hand)/1024:.1f}KB  "
           f"Fraunces {sum(len(b) for b in serif)/1024:.1f}KB")
 
     css = ("/* 由 build_fonts.py 生成，不要手改 */\n" +
