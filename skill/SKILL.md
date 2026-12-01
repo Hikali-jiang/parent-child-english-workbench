@@ -122,14 +122,14 @@ python3 scripts/compose.py --scene 洗澡 --age 24-36m
 | 字段 | `id, scene, age_band, cn_intent, en_sentence, turn_type, theme_tags, source, audio_token` |
 | 覆盖 | 0-12m 871 / 12-24m 34 / 24-36m 940 / 3-6y 1834；183 个场景；59 个主题标签 |
 | 音频 | 299 条带 `audio_token`（飞书云文档音频块，非飞书环境不可播） |
-| 兜底句库 | `assets/fallback.csv`（60 句，10 个组：吃饭/洗澡/护理/睡眠/穿衣/户外/玩耍/健康/情绪/通用） |
+| 兜底句库 | `assets/fallback.csv`（69 句，11 个组：吃饭/洗澡/护理/睡眠/穿衣/户外/玩耍/健康/情绪/通用/基础。`cn_intent` 是给技能看的作用说明，`cn_page` 是给妈妈看的译文——页面显示后者） |
 | 索引 | `references/场景主题索引.md`（183 场景 + 59 主题，语料变更后跑 `scripts/gen_index.py` 重生成） |
 | 组句器 | `scripts/compose.py`（主入口，确定性出 5 句） |
 
 ### 为什么要有兜底句库
 
 语料库五轮不齐：183 个场景里只有 16 个五轮齐全，**149 个场景没有「收尾鼓励」、96 个没有「回应示范」**。
-这两轮本身就是套话（`All done!` / `Mmm, that's tasty!`），场景依赖度低，所以单独做了 60 句兜底。
+这两轮本身就是套话（`All done!` / `Mmm, that's tasty!`），场景依赖度低，所以单独做了 69 句兜底。
 
 取句阶梯（`compose.py` 已实现，不要手工绕过）：
 
