@@ -478,6 +478,14 @@ img{max-width:100%;height:auto}
   margin-top:56px;
   font-size:var(--t-1);color:var(--ink2);line-height:1.9;
 }
+/* 页脚说明：讲"以后还会有什么"。只用加粗小标题带出，不加背景块——
+   页面已有地面/面板/纸面三级色阶，再加一层表面反而乱。字号沿用 --t-1，不新增档位 */
+.future{margin-top:22px;max-width:34em}
+.future b{
+  display:block;margin-bottom:5px;
+  font-size:var(--t-1);font-weight:600;color:var(--accent-ink);letter-spacing:.2px;
+}
+.future p{margin:0;font-size:var(--t-1);color:var(--ink2);line-height:1.95}
 .toast{
   position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(14px);
   background:rgba(44,38,32,.94);color:#FFF9F1;font-size:var(--t-2);
@@ -562,6 +570,12 @@ img{max-width:100%;height:auto}
   </div>
 
   <div class="foot" id="foot"></div>
+
+  <div class="future">
+    <b>这个库还在长</b>
+    <!-- 段落不要折行：中文里源码换行会渲染成一个空格，句号后面多出缝隙 -->
+    <p>儿歌现在还在更新，最后会补到 50 首高频英文儿歌。亲子口语也跟着日常场景继续加。再往后，书单、20 周启蒙计划表、启蒙的认知和方法论都会收进这里，找东西不用翻好几个地方。</p>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -981,8 +995,8 @@ function draw() {
   if (res.notes) meta += " · " + res.notes + " 句通用句式";
   document.getElementById("rmeta").textContent = meta;
   document.getElementById("result").style.display = "block";
-  document.getElementById("foot").textContent = "共 " + ROWS.length +
-    " 句口语，来自 " + DATA.s.length + " 个生活场景。念着不顺口就按自己的说法改，孩子听的是你的语气。";
+  /* 页脚文案在启动时设一次就够。原来这里会重写一遍文案，
+     现已删除：两处内容相同，留两份反而容易改一处忘一处。 */
 }
 
 function toast(msg) {
