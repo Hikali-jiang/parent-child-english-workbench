@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+/**
+ * 无浏览器验证工作台的组句逻辑。
+ *
+ *   node test_page.js
+ *
+ * 为什么不用肉眼看：这个页面有 183 个场景 × 4 个年龄 + 5 个主题 × 4 个年龄
+ * = 752 种组合。靠手点是点不完的，而"某几个组合只有 4 句"这种问题
+ * 恰恰只在长尾组合里出现。
+ *
+ * 做法：抽出 <script>，用最小 document 桩在 vm 里跑，然后逐个组合断言。
+ * 只验证逻辑，不验证样式——样式靠截眼看。
+ */
+const fs = require("fs");
+const vm = require("vm");
+const path = require("path");
+
+const HTML = path.join(__dirname, "亲子口语工作台.html");
+const html = fs.readFileSync(HTML, "utf8");
+const m = html.match(/<script>([\s\S]*?)<\/script>/);
+if (!m) throw new Error("找不到 script 块");
+const code = m[1];
+
+function mkEl(tag) {
+  const e = {
+    tagName: tag, children: [], style: {}, dataset: {}, _cls: "", _txt: "", _html: "",
+    setAttribute(k, v) { this[k] = v; }, getAttribute(k) { return this[k]; },
+    removeAttribute(k) { delete this[k]; },
+    appendChild(c) { this.children.push(c); return c; },
+    insertBefore(c) { this.children.push(c); return c; },
+    removeChild() {},
+    addEventListener() {}, removeEventListener() {},
+    scrollIntoView() {}, select() {}, focus() {}, click() {},
+    querySelector() { return mkEl("div"); },
+    get lastChild() { return this.children[this.children.length - 1] || null; },
+  };
+  Object.defineProperty(e, "className", { get() { return this._cls; }, set(v) { this._cls = v; } });
+  Object.defineProperty(e, "innerHTML", {
+    get() { return this._html; },
+    set(v) { this._html = v; if (v === "") e.children = []; },
+  });
+  Object.defineProperty(e, "textContent", { get() { return this._txt; }, set(v) { this._txt = v; } });
+  return e;
+}
+
+const store = {};
+const document = {
+  getElementById(id) { if (!store[id]) store[id] = mkEl("div"); return store[id]; },
+  createElement(t) { return mkEl(t); },
+  body: mkEl("body"),
+  addEventListener() {},
+  execCommand() { return true; },
+};
+
+const ctx = {
+  document,
+  window: { speechSynthesis: null },
+  navigator: {},
+  setTimeout() {},
+  console,
+  JSON, Math, Date, String, Number, Array, Object, RegExp,
+};
+ctx.window.document = document;
+vm.createContext(ctx);
+vm.runInContext(code, ctx);
+
+const { DATA, state, compose, TURNS } = ctx;
+if (!DATA || !compose) throw new Error("script 未暴露 DATA / compose");
+
+/* ---------- 逐组合断言 ---------- */
+const bad = [];
+let total = 0;
+let minWords = 99, maxWords = 0, wordsSum = 0, wordCount = 0;
+const brands = [];
+const BRAND = ["sss", "super simple", "小小优趣", "小彼恩", "毛毛虫", "彩虹兔"];
+
+function check(kind, label, scene, theme, age) {
+  total++;
+  state.scene = scene || "";
+  state.theme = theme;
+  state.age = age;
+  state.variant = 0;
+  state.used = {};
+  const res = compose();
+  const rows = (res.rows || []).filter(Boolean);
+
+  if (rows.length !== 5) {
+    bad.push(kind + " " + label + " " + DATA.a[age] + " → 只有 " + rows.length + " 句");
+    return;
+  }
+  const turns = rows.map(r => r.turn);
+  if (new Set(turns).size !== 5) {
+    bad.push(kind + " " + label + " " + DATA.a[age] + " → 轮次重复 " + turns.join("/"));
+  }
+  const ens = rows.map(r => (r.en || "").trim());
+  if (ens.some(e => !e)) bad.push(kind + " " + label + " " + DATA.a[age] + " → 有空英文句");
+  if (new Set(ens.map(e => e.toLowerCase())).size !== 5) {
+    bad.push(kind + " " + label + " " + DATA.a[age] + " → 有重复句");
+  }
+  rows.forEach(r => {
+    const w = (r.en || "").trim().split(/\s+/).filter(Boolean).length;
+    if (w) { minWords = Math.min(minWords, w); maxWords = Math.max(maxWords, w); wordsSum += w; wordCount++; }
+    // 只查句中省略号。句末的「…」是合法的拖音（如「让我们一起数泡泡 123…」），
+    // 早先按"含省略号"一刀切，把这类正常句子误判成截断。
+    if (r.cn && /…/.test(r.cn) && !/…$/.test(r.cn)) {
+      bad.push(kind + " " + label + " → 中文句中省略号：" + r.cn);
+    }
+    const low = (r.en || "").toLowerCase();
+    BRAND.forEach(b => { if (low.indexOf(b) >= 0) brands.push(b + " @ " + r.en); });
+  });
+}
+
+DATA.s.forEach(function (sc) {
+  for (let a = 0; a < DATA.a.length; a++) check("场景", sc, sc, -1, a);
+});
+DATA.themes.forEach(function (t, i) {
+  for (let a = 0; a < DATA.a.length; a++) check("主题", t[0], t[1] || "", i, a);
+});
+
+console.log("组合总数：" + total);
+console.log("句长：最短 " + minWords + " 词 / 最长 " + maxWords + " 词 / 平均 " +
+  (wordsSum / wordCount).toFixed(1) + " 词");
+if (brands.length) console.log("⚠ 检出品牌词 " + brands.length + " 处：" + brands.slice(0, 5).join("; "));
+
+if (bad.length) {
+  console.log("\n✗ 失败 " + bad.length + " 条（共 " + total + " 组合）：");
+  bad.slice(0, 25).forEach(b => console.log("  " + b));
+  if (bad.length > 25) console.log("  ... 其余 " + (bad.length - 25) + " 条省略");
+  process.exit(1);
+}
+console.log("\n✓ 全部 " + total + " 个组合都生成 5 句、5 种不同轮次、无空句、无重复");
