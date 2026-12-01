@@ -1034,7 +1034,9 @@ function renderSongs() {
       });
     }
   }
-  var i, k = 0;
+  var i;
+  /* 顺序靠子节点位置对上 DATA.songs 的下标——这是"建一次不重建"换来的一致性，
+     以后若改成排序/筛选，记得按 data-idx 取，别再依赖位置 */
   for (i = 0; i < box.children.length; i++) {
     box.children[i].setAttribute("aria-pressed", state.song === i ? "true" : "false");
   }
