@@ -19,6 +19,8 @@ import parse_disk
 
 BASE = pathlib.Path(__file__).parent
 OUT = BASE / "亲子口语语料库.csv"
+TPR = BASE / "tpr.csv"   # build_tpr.py 生成
+SUPPLEMENT = BASE / "supplement.csv"   # 人工补句，见 load_supplement()
 
 # ── 网盘 12 本书 → 主题标签 ────────────────────────────────
 BOOK_THEME = {
@@ -225,6 +227,62 @@ def load_disk():
     return rows, stats
 
 
+def load_tpr():
+    """第三方来源：TPR 指令（百度网盘两份 PDF，经 build_tpr.py 清洗去重后落成 tpr.csv）。
+
+    这批数据的价值和别处不一样：它全是祈使句，正好补「动作指令」这一档。
+    tpr.csv 缺了也不报错——语料库仍然能建，只是少了这一块。
+    """
+    if not TPR.exists():
+        return [], []
+    rows = list(csv.DictReader(open(TPR, encoding="utf-8-sig")))
+    out = []
+    for r in rows:
+        out.append({
+            "scene": r["scene"].strip(),
+            "age_band": r["age_band"].strip(),
+            "cn_intent": r["cn_intent"].strip(),
+            "en_sentence": r["en_sentence"].strip(),
+            "theme_tags": r["theme_tags"].strip(),
+            "source": r["source"].strip(),
+            "audio_token": "",
+            "category": "TPR指令",
+        })
+    return out, [("TPR指令", "tpr.csv", len(out))]
+
+
+def load_supplement():
+    """人工补的句子。目前全是「给选择」这一轮的二选一/是非问句。
+
+    为什么单独一个文件，而不是塞进 fallback.csv：
+      fallback.csv 是**组**级兜底（bath / play / sleep…），一个组里七八个场景
+      会拿到同一句。实测「给选择」有 62 个场景在借句、其中 11 个共用
+      "Can you count the bubbles?"——组级兜底救不了这个，补句必须落到**场景**级。
+
+    为什么不改源头：语料是三份来源（飞书 / 网盘 / TPR）生成的，改不了原始页面；
+    而且「某场景缺一种话轮」是长期存在的结构问题，不是某一份数据的错。
+
+    theme_tags 不在这里写：merge 时取该场景已有句子里最常见的那条标签，
+    保证补句和同场景其它句子归进同一个标签池，不会自己漂到别的组去。
+    age_band 按词数推，和 TPR 一个口径（≤3 词 12-24m、≤6 词 24-36m、更长 3-6y）。
+
+    文件不存在不报错：这只是一层增量，缺了语料照样能建。
+    """
+    if not SUPPLEMENT.exists():
+        return []
+    return list(csv.DictReader(open(SUPPLEMENT, encoding="utf-8-sig")))
+
+
+def age_for(en):
+    """和 build_tpr.py 保持一致，两处口径别分叉。"""
+    n = len(re.findall(r"[A-Za-z']+", en))
+    if n <= 3:
+        return "12-24m"
+    if n <= 6:
+        return "24-36m"
+    return "3-6y"
+
+
 def main():
     fs_rows, fs_stats = load_feishu()
     dk_rows, dk_stats = load_disk()
@@ -238,7 +296,66 @@ def main():
             continue
         dk_kept.append(r)
 
-    merged = fs_rows + dk_kept
+    tpr_rows, tpr_stats = load_tpr()
+
+    # TPR 只做「同场景内」去重：同一句在一个场景里出现两次才是真重复
+    # （结果卡本来就会去重，但重复占池位、也让句数虚高）。
+    # 不跨场景去重、也不和飞书/网盘比：同一句话挂在「刷牙」和挂在「说晚安」
+    # 是两种用法，这正是这个库原有结构，删了反而把入口弄空。
+    have = {}
+    for r in fs_rows + dk_kept:
+        have.setdefault(r["scene"].strip(), set()).add(parse_lark.norm_key(r["en_sentence"]))
+    tpr_kept, tpr_drop = [], 0
+    for r in tpr_rows:
+        k = parse_lark.norm_key(r["en_sentence"])
+        bucket = have.setdefault(r["scene"], set())
+        if k in bucket:
+            tpr_drop += 1
+            continue
+        bucket.add(k)
+        tpr_kept.append(r)
+
+    merged = fs_rows + dk_kept + tpr_kept
+
+    # ── 人工补句：挂到指定场景上 ──
+    # 标签不能手写，否则同一场景里的补句会和原句分到两个标签池，
+    # 结果就是"补的句子在，但借句时借不到它"。这里取该场景出现最多的那条标签。
+    sup_rows = load_supplement()
+    sup_kept, sup_drop, sup_orphan = [], 0, []
+    if sup_rows:
+        tag_cnt = {}
+        for r in merged:
+            key = (r["scene"].strip(), (r.get("theme_tags") or "").strip())
+            tag_cnt[key] = tag_cnt.get(key, 0) + 1
+        scene_tag = {}
+        for (sc, tg), n in tag_cnt.items():
+            if sc not in scene_tag or n > scene_tag[sc][1]:
+                scene_tag[sc] = (tg, n)
+        for r in sup_rows:
+            sc = r["scene"].strip()
+            en = r["en_sentence"].strip()
+            cn = r["cn_intent"].strip()
+            if sc not in scene_tag:
+                sup_orphan.append(f"{sc} / {en}")
+                continue
+            k = parse_lark.norm_key(en)
+            bucket = have.setdefault(sc, set())
+            if k in bucket:
+                sup_drop += 1
+                continue
+            bucket.add(k)
+            sup_kept.append({
+                "scene": sc,
+                "age_band": age_for(en),
+                "cn_intent": cn,
+                "en_sentence": en,
+                "theme_tags": scene_tag[sc][0],
+                "source": "补充问句（人工）",
+                "audio_token": "",
+                "category": "补充问句",
+            })
+        merged = merged + sup_kept
+
     out = []
     for i, r in enumerate(merged, 1):
         scene = r["scene"].strip()
@@ -266,6 +383,11 @@ def main():
     print("=" * 62)
     print(f"飞书页数 {len(fs_stats)}  句子 {len(fs_rows)}")
     print(f"网盘书数 {len(dk_stats)}  句子 {len(dk_rows)}  跨源去重丢 {dk_drop}  实际入池 {len(dk_kept)}")
+    print(f"TPR 指令   {len(tpr_rows)}  同场景去重丢 {tpr_drop}  实际入池 {len(tpr_kept)}")
+    print(f"人工补句   {len(sup_rows)}  同场景去重丢 {sup_drop}  实际入池 {len(sup_kept)}"
+          + (f"  ⚠ 场景不存在 {len(sup_orphan)}" if sup_orphan else ""))
+    for x in sup_orphan:
+        print(f"    找不到场景: {x}")
     print(f"合计入池 {len(out)} 行 → {OUT.name}")
     print("=" * 62)
     with_cn = sum(1 for r in out if r["cn_intent"])

@@ -447,38 +447,14 @@ def age_for(en):
     return "3-6y"
 
 
-# 补齐「给选择」这一轮。
+# 「给选择」这一轮本文件不再补。
 #
-# 两份 PDF 里一句问句都没有——它们本来就是指令表。页面的 5 轮结构里，
-# 「给选择」只能去同标签的其他场景借，而标签是粗的：实测「TPR 动作游戏」
-# 会借到「Are you ready to take a bath?」（因为它和 "Balance on one leg"
-# 同归在 instruction 下），「玩球」会借到「Can you copy me? Lalala!」。
-# 一个满场跑跳的场景里冒出"要不要洗澡"，读起来就是 bug。
+# 两份 PDF 全是祈使句，一句问句都没有，5 轮结构里缺的那一轮只能靠借句，
+# 而标签是粗的（"Balance on one leg" 和 "Are you ready to take a bath?"
+# 同归 instruction），于是满场跑跳的场景里会冒出"要不要洗澡"。
 #
-# 所以这 5 个场景各补两三句贴着它自己内容走的二选一/是非问句。
-# 这些句子**不是 PDF 原文**，是照场景里已有的指令反推的（jump → 你想跳还是踏步），
-# source 单独标成「TPR指令（补充问句）」，将来要审能一眼分开。
-# 其余 60 多个借句场景不动——那是这个库原来的结构问题，不归这批数据管。
-CHOICE = [
-    (S_MOVE, "Do you want to jump or march?", "你想跳还是踏步？"),
-    (S_MOVE, "Should we go fast or slow?", "我们快一点还是慢一点？"),
-    (S_MOVE, "Can you hop on one foot?", "你能单脚跳吗？"),
-
-    (S_BALL, "Do you want to roll the ball or throw it?", "你想滚球还是扔球？"),
-    (S_BALL, "Whose turn is it, yours or mine?", "轮到谁了，你还是我？"),
-
-    (S_FACE, "Which face shall we make, happy or silly?", "我们做哪个表情，开心的还是搞怪的？"),
-    # 不用 "Can you make a funny face?"：这一轮正好会和本场景的
-    # "Make a funny face." 撞脸，同一屏里出现两句几乎一样的话。
-    (S_FACE, "Do you want to make faces in the mirror?", "我们对着镜子做鬼脸好不好？"),
-
-    (S_ANIMAL, "Do you want to be a cat or a dog?", "你想当小猫还是小狗？"),
-    (S_ANIMAL, "Which animal shall we be, a duck or a frog?", "我们当哪个动物，鸭子还是青蛙？"),
-    (S_ANIMAL, "Can you hop like a frog?", "你能像青蛙一样跳吗？"),
-
-    ("认识身体部位", "Do you want to start with your head or your toes?", "你想从头还是从脚趾开始？"),
-    ("认识身体部位", "Can you find your tummy for me?", "你能帮我找到你的小肚子吗？"),
-]
+# 补句已经迁到 work/supplement.csv 统一管理——那是个**场景级**补句表，
+# 以后 50 多个借句场景都往那儿加，双轨两份容易改漏。本文件只管 PDF 原文。
 
 
 # 场景 → 主题标签。至少要命中 GROUP_BY_TAG 里的一组，
@@ -532,11 +508,8 @@ SCENE_TAG = {
 
 def main():
     seen, out, dropped = set(), [], []
-    # 两份 PDF 的原文 + 补齐的问句一起过同一套清洗/去重。
-    # 只有 PDF 原文会被 ALSO_SONG 镜像到儿歌——补的句子本来就挂在日常场景下。
-    work = ([(s, e, c, g, "TPR指令（网盘）") for s, e, c, g in ROWS] +
-            [(s, e, c, "", "TPR指令（补充问句）") for s, e, c in CHOICE])
-    for scene, en, cn, song, src in work:
+    # PDF 原文过清洗/去重；写明歌曲来源的再镜像一份到儿歌场景。
+    for scene, en, cn, song in ROWS:
         en = en.translate(CJK_FIX).strip()
         for bad, good in OCR_FIX.items():
             if bad in en.lower():
@@ -558,7 +531,7 @@ def main():
             "cn_intent": cn,
             "age_band": age_for(en),
             "theme_tags": SCENE_TAG[scene] + ", tpr",
-            "source": src,
+            "source": "TPR指令（网盘）",
             "song": song,
         })
         target = ALSO_SONG.get(k)

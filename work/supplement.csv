@@ -1,0 +1,37 @@
+﻿scene,en_sentence,cn_intent,note
+TPR 动作游戏,Do you want to jump or march?,你想跳还是踏步？,TPR补
+TPR 动作游戏,Should we go fast or slow?,我们快一点还是慢一点？,TPR补
+TPR 动作游戏,Can you hop on one foot?,你能单脚跳吗？,TPR补
+玩球,Do you want to roll the ball or throw it?,你想滚球还是扔球？,TPR补
+玩球,"Whose turn is it, yours or mine?",轮到谁了，你还是我？,TPR补
+表情游戏,"Which face shall we make, happy or silly?",我们做哪个表情，开心的还是搞怪的？,TPR补
+表情游戏,Do you want to make faces in the mirror?,我们对着镜子做鬼脸好不好？,TPR补
+模仿动物,Do you want to be a cat or a dog?,你想当小猫还是小狗？,TPR补
+模仿动物,"Which animal shall we be, a duck or a frog?",我们当哪个动物，鸭子还是青蛙？,TPR补
+模仿动物,Can you hop like a frog?,你能像青蛙一样跳吗？,TPR补
+认识身体部位,Do you want to start with your head or your toes?,你想从头还是从脚趾开始？,TPR补
+认识身体部位,Can you find your tummy for me?,你能帮我找到你的小肚子吗？,TPR补
+表扬、赞美,Do you want a hug or a high five?,你想要抱抱还是击掌？,一档
+表扬、赞美,Should we tell daddy what you just did?,我们要不要告诉爸爸你刚做了什么？,一档
+吵闹,Should we whisper or go outside?,我们小声说还是出去玩？,一档
+吵闹,Can you show me your quiet voice?,你能给我听听你的小声吗？,一档
+打预防针,Do you want to hold my hand or sit on my lap?,你想牵我的手还是坐我腿上？,一档
+打预防针,"Do you want to watch, or look away?",你想看着还是把头转开？,一档
+身体机能（放屁打嗝打喷嚏）,Was that you or daddy?,那是你还是爸爸？,一档
+身体机能（放屁打嗝打喷嚏）,Do you want to say excuse me?,你要不要说一句不好意思？,一档
+下雨天,"Do you want to stay in and read, or splash in the puddles?",你想在家看书还是去踩水坑？,一档
+下雨天,Do you want to watch the rain with me?,要不要跟我一起看雨？,一档
+床,Do you want to lie down or sit for a minute?,你想躺下来还是先坐一会儿？,一档
+床,Should we turn off the light now?,我们现在关灯好不好？,一档
+处罚,"Do you want to say sorry, or sit here for a minute?",你想去道歉还是在这儿坐一会儿？,一档
+处罚,Can you tell me what happened?,你能告诉我刚才发生了什么吗？,一档
+道歉,Do you want to say sorry or give a hug?,你想说对不起还是抱一下？,一档
+道歉,"Who wants to go first, you or me?",谁先说，你还是我？,一档
+调皮捣蛋,Do you want to play with your toys instead?,要不要换去玩你的玩具？,一档
+调皮捣蛋,Should we take a break and try again?,我们歇一下再试一次好不好？,一档
+教育小孩说实话,Can you tell me what really happened?,你能告诉我到底发生了什么吗？,一档
+教育小孩说实话,Do you want to tell me now or after a hug?,你想现在说还是抱一下再说？,一档
+小心陌生人,Do you want to stay where I can see you?,你要不要待在我看得见的地方？,一档
+小心陌生人,Should we go together or stay right here?,我们一起走还是就待在这儿？,一档
+阻止危险的行为,Can you stop and look at me first?,你能先停下来看着我吗？,一档
+阻止危险的行为,Do you want to come here or hold my hand?,你过来还是牵我的手？,一档
