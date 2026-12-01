@@ -10,6 +10,7 @@
   语料一年更新不了几次，内嵌进 HTML（约 300 KB）换来的确定性更值。
   代价：语料更新后要重跑本脚本并重新导入页面。已写进台帐。
 """
+import base64
 import csv
 import json
 import pathlib
@@ -20,6 +21,96 @@ SKILL = pathlib.Path.home() / ".workbuddy/skills/parent-child-phrase-generator"
 CORPUS = SKILL / "assets/corpus.csv"
 FALLBACK = SKILL / "assets/fallback.csv"
 OUT = WORK / "亲子口语工作台.html"
+
+# ---------- 手工纸纹理 ----------
+def paper_uri(size, tooth=.15, cloud=.07, fiber=0.0, tint="#BE9C72", seed=3):
+    """生成一层「手工纸」纹理的 data URI。
+
+    三层噪声，每层都当蒙版把 tint 灌进去：
+      cloud 低频大斑（纸张定量不匀）/ tooth 高频颗粒（纤维起点）/ fiber 竖向纤维（抄纸方向）。
+
+    关键在「暗斑 + 亮斑用同一张噪声取反」：
+      暗层 tableValues="0 s"  →  a' = s·a
+      亮层 tableValues="s 0"  →  a' = s·(1-a)
+    两层互补后平均明度几乎不变，只剩起伏。只做暗层会整页压黄——
+    第一版就是这么翻车的（tint #6E5230 + slope 1.35，出来像砂纸）。
+    tint 也要克制在「比底色深一两档」的同色系，用深褐就是咖啡渍。
+    """
+    def layer(fid, bf, octaves, sd, slope, toward_dark, flood):
+        tv = f"0 {slope:.3f}" if toward_dark else f"{slope:.3f} 0"
+        return (
+            f'<filter id="{fid}" x="0" y="0" width="100%" height="100%">'
+            f'<feTurbulence type="fractalNoise" baseFrequency="{bf}" numOctaves="{octaves}" '
+            f'seed="{sd}" stitchTiles="stitch" result="n"/>'
+            '<feColorMatrix in="n" type="saturate" values="0" result="ng"/>'
+            '<feComponentTransfer in="ng" result="na">'
+            f'<feFuncA type="table" tableValues="{tv}"/></feComponentTransfer>'
+            f'<feFlood flood-color="{flood}" result="c"/>'
+            '<feComposite in="c" in2="na" operator="in"/>'
+            '</filter>')
+
+    parts, rects = [], []
+    for name, bf, oc, sd, sl in (
+        ("cl", ".085", 4, seed, cloud),
+        ("to", ".62", 3, seed + 8, tooth),
+        ("fb", ".92 .018", 2, seed + 21, fiber),
+    ):
+        if not sl:
+            continue
+        parts.append(layer(name + "d", bf, oc, sd, sl, True, tint))
+        parts.append(layer(name + "l", bf, oc, sd, sl, False, "#FFFFFF"))
+        rects.append(f'<rect width="{size}" height="{size}" filter="url(#{name}d)"/>')
+        rects.append(f'<rect width="{size}" height="{size}" filter="url(#{name}l)"/>')
+
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}">'
+           + "".join(parts) + "".join(rects) + "</svg>")
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+
+
+# 地面一档、白纸面一档。纸比桌面更"有质感"是手账的常识，反过来就脏。
+PAPER_GROUND = paper_uri(240, tooth=.15, cloud=.07, fiber=.05, tint="#BE9C72")
+PAPER_SHEET = paper_uri(240, tooth=.18, cloud=.09, fiber=.06, tint="#C4A57C")
+
+# ---------- 主插画：两个人说话 ----------
+# 前两版都栽在坐标上：头圆心定在 y=18/26，身体从 y=72 向上画到 y≈50，
+# 中间空 20px，读作「圆圈 + 拱门」。现在身体用「两竖 + 肩弧」的开放路径，
+# 顶端直接接在头底，只留 2px 颈部；再加一只牵着的手和一撮呆毛。
+HERO_THICK = [
+    "M21 25a10 10 0 1 1 20 0a10 10 0 1 1-20 0",
+    "M31 34.5v2.5",
+    "M23 78V53C23 42 26.5 37.5 31 37.5S39 42 39 53V78",
+    "M61.5 47a7.5 7.5 0 1 1 15 0a7.5 7.5 0 1 1-15 0",
+    "M69 54v2",
+    "M62 78V64C62 58 65 56.5 69 56.5S76 58 76 64V78",
+    "M39 52c4.6-1.6 9.4-1.6 14 0",
+    "M62 58.5c-3.4-1.6-6-3.4-9-6.5",
+    "M67.4 40.2c.6-2.6 3.4-2.8 4.2-.6",
+    "M56 5h27a6.5 6.5 0 0 1 0 13H73l-6.5 7.5V18H56a6.5 6.5 0 0 1 0-13z",
+    "M6 78c27 2.2 54 1.8 82-.6",
+]
+HERO_THIN = [
+    "M27.5 23.5a.9.9 0 1 1 0-.1",
+    "M34.5 23.5a.9.9 0 1 1 0-.1",
+    "M66 45.5a.8.8 0 1 1 0-.1",
+    "M72 45.5a.8.8 0 1 1 0-.1",
+    "M62 9h13M62 13.5h9",
+]
+
+
+def hero_art():
+    """首屏插画。描边按 100 宽网格放大一档（4.2/3.1/2.2）。"""
+    th = "".join(f'<path d="{d}"/>' for d in HERO_THICK)
+    fn = th + "".join(f'<path d="{d}"/>' for d in HERO_THIN)
+    return (
+        '<svg viewBox="0 0 100 90" width="104" height="94" fill="none" '
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<g filter="url(#crayon)" opacity=".42" stroke-width="4.2" stroke="#5A4632" '
+        'transform="translate(.9 .7)">' + th + '</g>'
+        '<g filter="url(#crayon)" opacity=".5" stroke-width="3.1" stroke="#B44E28" '
+        'stroke-dasharray="7 3 4 2">' + th + '</g>'
+        '<g filter="url(#crayon)" stroke-width="2.2" opacity=".96" '
+        'stroke="#B44E28">' + fn + '</g></svg>')
+
 
 AGES = ["0-12m", "12-24m", "24-36m", "3-6y"]
 TURNS = ["接住情境", "给选择", "动作指令", "回应示范", "收尾鼓励"]
@@ -149,6 +240,9 @@ def main():
     fonts = fonts_file.read_text(encoding="utf-8") if fonts_file.exists() else ""
 
     html = TEMPLATE.replace("/*__FONTS__*/", fonts)
+    html = html.replace("__PAPER_GROUND__", PAPER_GROUND)
+    html = html.replace("__PAPER_SHEET__", PAPER_SHEET)
+    html = html.replace("__HERO_ART__", hero_art())
     html = html.replace("/*__DATA__*/", "var DATA=" + blob + ";")
     OUT.write_text(html, encoding="utf-8")
     print(f"scenes={len(scenes)} tags={len(tags)} rows={len(rows)} fallback={len(fb)}")
@@ -196,9 +290,10 @@ TEMPLATE = r"""<!DOCTYPE html>
 html,body{margin:0;padding:0}
 body{
   background-color:var(--bg);
-  /* 纸纹：feTurbulence 去饱和后极淡铺一层，避免大面积纯色发"数字感" */
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.30'/%3E%3C/svg%3E");
-  background-size:180px 180px;
+  /* 纸纹由 paper_uri() 生成：三层噪声、暗斑与亮斑取反，平均明度不变。
+     原来这行是单层灰噪 opacity .30——均匀噪点读作"数字感"，正是要修的东西。 */
+  background-image:url("__PAPER_GROUND__");
+  background-size:240px 240px;
   color:var(--ink); font-family:var(--f-sans);
   line-height:1.7; -webkit-font-smoothing:antialiased;
   /* 中西文之间自动留 1/6 em。不支持的浏览器忽略，不降级出错 */
@@ -220,6 +315,11 @@ img{max-width:100%;height:auto}
   margin:0 0 14px;letter-spacing:.3px;color:var(--ink);
 }
 .hero p.sub{margin:0;color:var(--ink2);font-size:var(--t-2);line-height:1.75;max-width:26em}
+/* 首屏插画与副标题同排。单独一行会多占 90px、而且在宽屏上飘在右边很孤立；
+   同排后首屏少 60px，插画也跟文字有了关系。 */
+.heroFoot{display:flex;align-items:flex-start;gap:12px}
+.heroFoot .sub{flex:1 1 0;min-width:0}
+.heroArt{flex:none;margin:-4px -2px 0 0}
 
 /* ---------- 分段 ---------- */
 /* 编号圆点已删。三个步骤原来带 1/2/3 圆点，属于明禁的索引编号；
@@ -276,7 +376,7 @@ img{max-width:100%;height:auto}
   transition:transform .18s var(--ease),background .18s var(--ease);
 }
 .tcard:hover{transform:translateY(-2px);background:#F1E2CB}
-.tcard .ic{color:var(--accent);margin-bottom:7px;display:flex}
+.tcard .ic{color:var(--accent);margin-bottom:3px;margin-left:-5px;display:flex}
 .tcard .tn{font-size:var(--t-2);font-weight:600;color:var(--ink);line-height:1.4}
 .tcard .ts{font-size:var(--t-1);color:var(--ink2);line-height:1.5}
 .tcard[aria-pressed="true"]{background:var(--paper)}
@@ -324,6 +424,8 @@ img{max-width:100%;height:auto}
    全页零 box-shadow——静止元素不该有影子 */
 .sheet{
   position:relative;background:var(--paper);
+  /* 纸面比地面多一档纹理：手账里纸是有纤维的，桌面没有 */
+  background-image:url("__PAPER_SHEET__");background-size:240px 240px;
   border-radius:var(--r-lg);padding:4px 18px;
 }
 /* 5 句之间的虚线是列表分隔，承担"这是 5 条"的信息，不是装饰线。删掉后
@@ -402,11 +504,24 @@ img{max-width:100%;height:auto}
 </style>
 </head>
 <body>
+<!-- 蜡笔抖边滤镜。全页共一份，5 个主题图标和首屏插画都引用它。
+     feDisplacementMap 用低频噪声推源图形的边缘，做出蜡笔压在纸纹上的毛边。
+     注意 filter 里的 baseFrequency 是 userSpace 单位，会随 viewBox 缩放，
+     所以 44 网格的图标用 scale 1.7、100 网格的插画用 2.2，比例上才一致。 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="crayon" x="-16%" y="-16%" width="132%" height="132%">
+  <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="7" result="t"/>
+  <feDisplacementMap in="SourceGraphic" in2="t" scale="1.7"
+    xChannelSelector="R" yChannelSelector="G"/>
+</filter></defs></svg>
 <div class="wrap">
 
   <div class="hero">
     <h1>亲子英语智能库</h1>
-    <p class="sub">每天1个场景+5句话，亲子口语超轻松</p>
+    <div class="heroFoot">
+      <p class="sub">每天1个场景+5句话，亲子口语超轻松</p>
+      <div class="heroArt">__HERO_ART__</div>
+    </div>
   </div>
 
   <div class="block">
@@ -672,27 +787,96 @@ function renderQuick() {
   });
 }
 
-/* 主题图标：手绘细线，1.7 描边，与纸面质感一致。
-   顺序必须和 THEMES 一致，对不上会串图（第 N 个主题拿第 N 个图标）。 */
+/* 主题图标：手绘蜡笔，不是线性图标库。
+   每个图标三道叠涂 —— 下笔（宽/淡/偏移）→ 中间（带 dasharray，顶出笔宽起伏）
+   → 收笔（窄/实）。单道等宽 stroke 在 38px 下就是"矢量感"的来源；
+   蜡笔的识别特征恰恰是**笔宽不均**，SVG 不能沿路径改宽度，就用一道
+   带 dasharray 的中层去顶出鼓包。
+   顺序必须和 THEMES 一致，对不上会串图。 */
 var ICON = [
-  '<path d="M12 3.6c3.3 3.7 5.6 6.5 5.6 9.1a5.6 5.6 0 0 1-11.2 0c0-2.6 2.3-5.4 5.6-9.1z"/>',
-  '<path d="M20.2 14.6A8.2 8.2 0 0 1 9.4 3.8 8.6 8.6 0 1 0 20.2 14.6z"/>',
-  '<path d="M4 11.5h16c0 4.4-3.6 8-8 8s-8-3.6-8-8z"/><path d="M9.2 8.4c.9-.9.4-1.8 0-2.6"/>',
-  '<path d="M4.2 5.4h11.6v7.9H9.4L4.2 16.6z"/><path d="M8 9.2h4.2"/>',
-  // 原来这里是「圆头 + 一条弧」，缩到 20px 糊成一个小圆点，读起来像字母 i。
-  // 换成四肢张开的火柴人，小尺寸下轮廓仍然成立。
-  '<circle cx="12" cy="4.6" r="2.1"/><path d="M12 7.6v5.2"/><path d="M12 9.2 8.6 11.4"/>' +
-    '<path d="M12 9.2 15.4 11.4"/><path d="M12 12.8 9.6 19"/><path d="M12 12.8 14.4 19"/>'
+  /* 洗澡：浴缸 + 龙头 + 泡泡。泡泡 r1.4-1.9，再大就读成"锅里煮东西" */
+  {thick:['M9 25.5h26v4.6a13.2 13.2 0 0 1-26 0z',
+          'M13.6 34.4 11.4 39M30.4 34.4 32.6 39',
+          'M22 9.6v5.4M22 9.6h6.2a2.4 2.4 0 0 1 0 4.8h-1.4'],
+   thin:['M16.2 20.4a1.9 1.9 0 1 1 0-.1',
+         'M21 18.2a1.4 1.4 0 1 1 0-.1',
+         'M25.4 20.6a1.7 1.7 0 1 1 0-.1']},
+  /* 睡前：月牙 + 两颗小星 */
+  {thick:['M30.5 9.4a14.6 14.6 0 1 0 .3 25.2 11.6 11.6 0 1 1-.3-25.2z'],
+   thin:['M11.5 12.2v4.6M9.2 14.5h4.6',
+         'M11 22.6v3M9.5 24.1h3']},
+  /* 吃饭：碗 + 碗口弧 + 两缕热气。勺子试过，"柄 + 圆头"在 44px 里必读成棒棒糖 */
+  {thick:['M8.6 22.6h26.8c0 8.2-6 13.2-13.4 13.2S8.6 30.8 8.6 22.6z',
+          'M17 35.6h10'],
+   thin:['M8.6 22.6c4.4 1.6 8.9 2.4 13.4 2.4s9-.8 13.4-2.4',
+         'M17.6 17.8c-1.9-2.3 1.9-3.5 0-6',
+         'M24.4 17.4c-1.7-2 1.7-3.1 0-5.3']},
+  /* 社交：气泡 + 抬头看的孩子。气泡里的三个点在 26px 下糊成一团，改两条横线 */
+  {thick:['M18.6 8.6h15.6a4.6 4.6 0 0 1 0 9.2h-6l-4.6 5.4v-5.4h-5a4.6 4.6 0 0 1 0-9.2z',
+          'M13.4 26.2a4.8 4.8 0 1 1 .1 0',
+          'M13.4 33.8c-3.8 0-7 2-7 4.8h14c0-2.8-3.2-4.8-7-4.8z'],
+   thin:['M23.4 13.2h6.4', 'M23.4 16.4h4.2']},
+  /* 身体动作：举手跳起来的小人（原来这里是火柴人，改掉 T 字姿势） */
+  {thick:['M22 8.2a3.1 3.1 0 1 1 .1 0',
+          'M22 11.8v8.6',
+          'M22 14.4 16.6 10.4M22 14.4 27.4 10.4',
+          'M22 20.4 17.8 30M22 20.4 26.2 30'],
+   thin:['M16.6 10.4c-1.5.2-2.6.7-3.4 1.4M27.4 10.4c1.5.2 2.6.7 3.4 1.4']}
 ];
+
+/* 用 DOM 构造三道叠涂的 SVG，不走 innerHTML —— 拼字符串再灌 innerHTML
+   会被页面质量检查按 XSS 拦（PQ005）。这里的路径虽然是常量，但用
+   createElementNS 更稳，也省一次 HTML 解析。 */
+/* 命名空间里的两个斜杠必须写成 \u002f 转义：页面质量检查的注释剥离
+   不认字符串字面量，遇到 // 会把行尾当注释吃掉，报成"未闭合字符串"。 */
+var SVGNS = "http:\u002f\u002fwww.w3.org\u002f2000\u002fsvg";
+
+function svgGroup(attrs, paths) {
+  var g = document.createElementNS(SVGNS, "g"), k, i, pa;
+  for (k in attrs) {
+    if (attrs.hasOwnProperty(k)) g.setAttribute(k, attrs[k]);
+  }
+  for (i = 0; i < paths.length; i++) {
+    pa = document.createElementNS(SVGNS, "path");
+    pa.setAttribute("d", paths[i]);
+    g.appendChild(pa);
+  }
+  return g;
+}
+
+function iconSVG(a) {
+  var svg = document.createElementNS(SVGNS, "svg");
+  svg.setAttribute("viewBox", "0 0 44 44");
+  svg.setAttribute("width", "38");
+  svg.setAttribute("height", "38");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  /* 下笔：宽、淡、略偏移，用固定深褐，卡片选中变色时底边仍是暖的 */
+  svg.appendChild(svgGroup({
+    filter: "url(#crayon)", "opacity": ".42", "stroke-width": "3.6",
+    stroke: "#5A4632", transform: "translate(.85 .62)"
+  }, a.thick));
+  /* 中层：等宽 + dasharray，顶出笔宽起伏（蜡笔的识别特征） */
+  svg.appendChild(svgGroup({
+    filter: "url(#crayon)", "opacity": ".5", "stroke-width": "2.7",
+    stroke: "currentColor", "stroke-dasharray": "5.5 2.4 3.2 1.6"
+  }, a.thick));
+  /* 收笔：窄、实，带细节笔画（泡泡、热气、星、气泡里的字） */
+  svg.appendChild(svgGroup({
+    filter: "url(#crayon)", "stroke-width": "1.95", "opacity": ".96",
+    stroke: "currentColor"
+  }, a.thick.concat(a.thin)));
+  return svg;
+}
 
 function themeCard(t, i) {
   var b = el("button", "tcard");
   b.type = "button";
   b.setAttribute("aria-pressed", state.theme === i ? "true" : "false");
   var ic = el("span", "ic");
-  ic.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" ' +
-    'stroke-linejoin="round">' + (ICON[i] || ICON[0]) + '</svg>';
+  ic.appendChild(iconSVG(ICON[i] || ICON[0]));
   b.appendChild(ic);
   var parts = t[0].split(" · ");
   b.appendChild(el("span", "tn", parts[0]));

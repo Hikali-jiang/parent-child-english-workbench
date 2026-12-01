@@ -47,6 +47,9 @@ const store = {};
 const document = {
   getElementById(id) { if (!store[id]) store[id] = mkEl("div"); return store[id]; },
   createElement(t) { return mkEl(t); },
+  /* 主题图标改用 createElementNS 构造（避开 innerHTML 的 XSS 检查），
+     桩必须同口径实现，否则 renderThemes 一跑就 TypeError。 */
+  createElementNS(ns, t) { const e = mkEl(t); e.namespaceURI = ns; return e; },
   body: mkEl("body"),
   addEventListener() {},
   execCommand() { return true; },
