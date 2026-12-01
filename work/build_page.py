@@ -150,12 +150,21 @@ QUICK_SCENES = ["吃饭", "洗香香", "穿衣服", "换尿布", "说晚安", "�
 # 挂成「颜色数字歌」会给出 4 句残缺卡。宁可不给入口，也不给半成品。
 # 第 4 位是副标题：卡片式入口只有主标题会显得空，副标题顺带告诉妈妈
 # 点进去大概会拿到什么词，比让她盲点更省事。
+# 第 5 位是「这个主题常配的儿歌名」，显示在卡片上。
+# 前 4 首的曲名**就是语料里的一个 scene**（来自儿歌页，标题即歌名），
+# 点主题仍按标签取句，不是取这首歌——歌名在这里是"关联曲目"，不是内容承诺。
+# 洗澡那首是补的：语料里没有洗澡的儿歌页，用了同曲调的传统洗手歌补位。
 THEMES = [
-    ("洗澡 · 身体部位", "洗香香", ["hygiene", "bath"], "洗、泡泡、身体部位"),
-    ("睡前歌", "说晚安", ["sleep", "bedtime"], "晚安、关灯、盖被子"),
-    ("食物歌", "吃饭", ["food", "mealtime"], "吃、喝、还要、饱了"),
-    ("社交 · 礼貌", "", ["social", "turn-taking"], "谢谢、轮流、请"),
-    ("身体小动作", "", ["movement"], "拍手、跺脚、跳一跳"),
+    ("洗澡 · 身体部位", "洗香香", ["hygiene", "bath"], "洗、泡泡、身体部位",
+     "This Is the Way We Wash Our Hands"),
+    ("睡前歌", "说晚安", ["sleep", "bedtime"], "晚安、关灯、盖被子",
+     "This Is the Way We Go to Bed"),
+    ("食物歌", "吃饭", ["food", "mealtime"], "吃、喝、还要、饱了",
+     "Are You Hungry?"),
+    ("社交 · 礼貌", "", ["social", "turn-taking"], "谢谢、轮流、请",
+     "One for You, One for Me"),
+    ("身体小动作", "", ["movement"], "拍手、跺脚、跳一跳",
+     "Red Light, Green Light"),
 ]
 
 
@@ -230,7 +239,7 @@ def main():
         "gb": [[list(k), g] for k, g in GROUP_BY_SCENE],
         "gt": [[list(k), g] for k, g in GROUP_BY_TAG],
         "quick": [s for s in QUICK_SCENES if s in scenes],
-        "themes": [[n, sc, tg, sub] for n, sc, tg, sub in THEMES],
+        "themes": [[n, sc, tg, sub, song] for n, sc, tg, sub, song in THEMES],
     }
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
@@ -379,6 +388,21 @@ img{max-width:100%;height:auto}
 .tcard .ic{color:var(--accent);margin-bottom:3px;margin-left:-5px;display:flex}
 .tcard .tn{font-size:var(--t-2);font-weight:600;color:var(--ink);line-height:1.4}
 .tcard .ts{font-size:var(--t-1);color:var(--ink2);line-height:1.5}
+/* 关联儿歌：英文衬线体（页面里英文句子用同一套），比关键词再轻一档颜色，
+   避免和主题名抢注意力。音符单独一段，方便小屏换行时不把歌名拆断 */
+.tcard .tsong{
+  display:flex;align-items:baseline;gap:3px;margin-top:4px;
+  font-size:var(--t-1);color:var(--accent-ink);line-height:1.45;
+}
+.tcard .tsong i{font-style:normal;font-size:9px;opacity:.75;flex:none}
+.tcard .tsong em{
+  font-family:var(--f-serif);font-style:normal;letter-spacing:.1px;
+  min-width:0;
+  /* 长歌名（This Is the Way We Wash Our Hands）会折成两行，
+     默认断法是第一行塞满、第二行剩一个词。balance 让两行长度接近。
+     不支持的浏览器忽略，退化成普通断行，不会坏 */
+  text-wrap:balance;
+}
 .tcard[aria-pressed="true"]{background:var(--paper)}
 .tcard[aria-pressed="true"] .tn{color:var(--accent-ink)}
 .tcard[aria-pressed="true"] .ic{color:var(--accent-deep)}
@@ -895,6 +919,16 @@ function themeCard(t, i) {
   var parts = t[0].split(" · ");
   b.appendChild(el("span", "tn", parts[0]));
   b.appendChild(el("span", "ts", t[3] || parts[1] || ""));
+  /* 关联儿歌名。用英文衬线体 + 音符，和中文黑体分层；aria 里标成「关联儿歌」
+     而不是「点击播放」，避免读屏用户以为是播放控件 */
+  if (t[4]) {
+    var sg = el("span", "tsong");
+    var note = el("i", "", "\u266a");
+    note.setAttribute("aria-hidden", "true");   /* 音符是装饰，别让读屏念出来 */
+    sg.appendChild(note);
+    sg.appendChild(el("em", "", t[4]));
+    b.appendChild(sg);
+  }
   b.addEventListener("click", function () {
     state.theme = (state.theme === i ? -1 : i);
     state.scene = t[1] || "";
