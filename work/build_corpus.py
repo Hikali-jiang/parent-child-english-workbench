@@ -27,7 +27,7 @@ BOOK_THEME = {
     "拉撒篇": "diaper, potty",
     "睡觉篇": "sleep, bedtime",
     "吃穿篇": "food, dressing, mealtime",
-    "生病篇": "health, comfort, body",
+    "生病篇": "health, symptoms, comfort",
     "节日篇": "festival, culture, family",
     "外出篇": "outdoor, transport, shopping",
     "玩乐篇": "play, toys, outdoor",
@@ -46,7 +46,7 @@ DISK_AGE_OVERRIDE = {
 THEME_KW = [
     ("饥饿", "food, mealtime"), ("食物", "food, mealtime"), ("用餐", "food, mealtime"),
     ("吃点心", "food, snack"), ("吃饭", "food, mealtime"), ("早餐", "food, mealtime"),
-    ("喝", "food, drink"), ("喂", "feeding, care"), ("拍嗝", "feeding, care, body"),
+    ("喝", "food, drink"), ("喂", "feeding, care"), ("拍嗝", "feeding, care"),
     ("睡前", "sleep, bedtime"), ("道晚安", "sleep, bedtime"), ("晚安", "sleep, bedtime"),
     ("午觉", "sleep, nap"), ("闹觉", "sleep, emotion"), ("安静下来", "sleep, regulation"),
     ("洗澡", "bath, body"), ("洗", "hygiene, bath"), ("刷", "hygiene, teeth"),
@@ -55,7 +55,7 @@ THEME_KW = [
     ("穿", "dressing, self-care"), ("衣", "dressing, self-care"), ("鞋", "dressing"),
     ("安全座椅", "safety, transport"), ("推车", "safety, transport"),
     ("打疫苗", "health, medical"), ("医院", "health, medical"), ("吃药", "health, medicine"),
-    ("生病", "health, comfort"), ("打嗝", "health, body"), ("摔倒", "safety, comfort"),
+    ("生病", "health, comfort"), ("打嗝", "health, symptoms"), ("摔倒", "safety, comfort"),
     ("冷热", "body, sensory, care"), ("吃手", "habit, self-soothing, body"),
     ("味觉", "sensory, body"), ("听觉", "sensory, body"), ("触觉", "sensory, body"),
     ("嗅觉", "sensory, body"), ("感官", "sensory, body"),
@@ -114,10 +114,26 @@ def norm_apostrophe(s: str) -> str:
     return s.replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"')
 
 
+CLOSE_START = re.compile(
+    r"^(all done|finished|we're done|we are done|good job|great job|well done|"
+    r"you did it|you made it|that's all|nice work|high five)")
+
+
+def find_word(s: str, words):
+    """按词边界找词，避免 no 命中 now、oh 命中 shoe 这类子串误判。"""
+    for w in words:
+        if " " in w:
+            if w in s:
+                return w
+        elif re.search(r"\b" + re.escape(w) + r"\b", s):
+            return w
+    return None
+
+
 def classify_turn(en: str) -> str:
     """按契约 5 的 5 类话轮打标。
 
-    优先级：社交套语/反应 > 收尾鼓励 > 二选一或是非问句 > 祈使句 > 开放问句 > 陈述句
+    优先级：收尾词打头 > 二选一/是非问句 > 收尾词句中 > 祈使句 > 社交套语/短反应 > 陈述
     说明：是非问句归「给选择」——点头/摇头本身就是两个选项，功能是降低回应门槛；
           开放问句（what/why/how…）归「接住情境」，用于开启话题。
     """
@@ -125,18 +141,25 @@ def classify_turn(en: str) -> str:
     body = s.rstrip(" .!")
     q = "?" in s
 
-    if any(s.startswith(w) or s == w for w in SOCIAL_FORMULA):
-        return "回应示范"
-    if any(w in s for w in CLOSE_WORDS):
+    # 1 打头的收尾词，即使后面带问句也算收尾（"All done! Want to play now?"）
+    if CLOSE_START.match(s):
         return "收尾鼓励"
+    # 2 二选一 / 是非问句
     if q and (re.search(r"\bor\b", s) or re.search(r"\bwhich\b", s)):
         return "给选择"
     if q and any(body.startswith(a.strip() + " ") or body.startswith(a) for a in YESNO_AUX):
         return "给选择"
+    # 3 句中出现收尾词，但问句不算（"No more? You're all done?" 是核对不是收尾）
+    if not q and find_word(s, CLOSE_WORDS):
+        return "收尾鼓励"
+    # 4 祈使句
     first = re.sub(r"^[^a-z']+", "", s).split(" ")[0] if s else ""
     if first in IMPERATIVE or s.startswith("if ") or s.startswith("let's"):
         return "动作指令"
-    if any(w in s for w in REACT_WORDS) and len(body) <= 40 and not q:
+    # 5 社交套语与短反应
+    if any(s.startswith(w) or s == w for w in SOCIAL_FORMULA):
+        return "回应示范"
+    if not q and len(body) <= 40 and find_word(s, REACT_WORDS):
         return "回应示范"
     return "接住情境"
 
