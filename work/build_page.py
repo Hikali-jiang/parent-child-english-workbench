@@ -718,6 +718,28 @@ function songRows(si) {
   return out;
 }
 
+/* 歌名本身就是语料里的一个 scene，于是同一首歌有两个入口：
+   点歌单 → state.song >= 0；用搜索框/预设按名字找到 → state.song = -1。
+   两条路原来走两套取句阶梯，同一首歌出不同的句子——实测
+   「Red Light, Green Light」从搜索进去会借到「Are you ready to take a bath?」，
+   从歌单进去不会。这里把"名字就是歌名"也算作选歌，两个入口合流。
+
+   注意合流方向是「搜索向歌单看齐」，不是反过来：不跨场景借句是刻意的设计
+   （歌是一整首的单位，别的场景的句子会和歌打架），缺轮宁可给通用句式、
+   结果区也如实标「N 句通用句式」。
+   代价是「Peek-a-boo」从搜索进去以后不再借到 "Can you blow a kiss? Mwah!"
+   ——那句确实贴题。要拿回来得往 supplement.csv 里给它补一句，不是靠放宽匹配。 */
+var SONG_SET = null;
+function isSongName(name) {
+  var k;
+  if (!name) return false;
+  if (!SONG_SET) {
+    SONG_SET = {};
+    for (k = 0; k < DATA.songs.length; k++) SONG_SET[DATA.songs[k][0]] = 1;
+  }
+  return SONG_SET[name] === 1;
+}
+
 function groupFor(tags, sceneName) {
   var i, k, j;
   for (i = 0; i < DATA.gb.length; i++) {
@@ -832,7 +854,7 @@ function compose() {
        「Red Light, Green Light」的"给选择"借到了"要不要洗澡"，因为两句都归在
        instruction 标签下。宁可给通用骨架句，也不让一首歌里冒出别的场景。
        顺带一个好处：缺句多的歌，结果区会老实标出"N 句通用句式"。 */
-    var sing = state.song >= 0;
+    var sing = state.song >= 0 || isSongName(sceneName);
     var formulaic = turn >= 3 || sing;
     if (same.length) { level = "同场景"; cands = same; }
     else if (formulaic && fbk.length) { level = "兜底"; cands = fbk; }

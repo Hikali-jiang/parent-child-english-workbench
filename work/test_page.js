@@ -125,6 +125,28 @@ DATA.songs.forEach(function (t, i) {
   for (let a = 0; a < DATA.a.length; a++) check("儿歌", t[0], "", i, a);
 });
 
+/* 儿歌有两个入口：点歌单（state.song >= 0）和按名字搜（state.scene = 歌名）。
+   2026-12-02 之前这两条路走两套取句阶梯，同一首歌出不同句子——从搜索进去会
+   跨场景借句（「Red Light, Green Light」拿到「Are you ready to take a bath?」）。
+   现在合流了，这条断言把它钉住：任何一边以后被改回去，这里立刻红。 */
+const drift = [];
+DATA.songs.forEach(function (t, i) {
+  for (let a = 0; a < DATA.a.length; a++) {
+    state.scene = ""; state.song = i; state.age = a; state.variant = 0; state.used = {};
+    const byRail = (compose().rows || []).filter(Boolean).map(r => r.en).join(" ‖ ");
+    state.scene = t[0]; state.song = -1; state.age = a; state.variant = 0; state.used = {};
+    const bySearch = (compose().rows || []).filter(Boolean).map(r => r.en).join(" ‖ ");
+    if (byRail !== bySearch) {
+      drift.push(t[0] + " " + DATA.a[a] + "\n     歌单：" + byRail + "\n     搜索：" + bySearch);
+    }
+  }
+});
+if (drift.length) {
+  console.log("\n✗ 儿歌两个入口出的句子不一致 " + drift.length + " 处：");
+  drift.forEach(d => console.log("  " + d));
+  process.exit(1);
+}
+
 console.log("组合总数：" + total);
 console.log("句长：最短 " + minWords + " 词 / 最长 " + maxWords + " 词 / 平均 " +
   (wordsSum / wordCount).toFixed(1) + " 词");
