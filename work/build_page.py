@@ -165,27 +165,30 @@ TEMPLATE = r"""<!DOCTYPE html>
 <title>亲子口语 · 今天说这 5 句</title>
 <style>
 /*__FONTS__*/
-/* 设计说明见 project-docs/阶段3-视觉改版.md
-   方向：温暖手账。纸、胶带、虚线、衬线英文，避免平铺卡片与系统默认字体。 */
+/* 设计说明见 project-docs/阶段3-视觉改版.md，评审见 阶段3.6-视觉评审.md
+   方向：温暖手账。第一档修订（2026-12-01）：
+     1. 删眉标  2. 去渐变  3. 投影 17→0  4. 去 1/2/3 编号
+     5. 字号收到 5 档  6. h1 提到 44-48px  7. 中西文自动间距
+   层次靠"色阶分面"而不是边框和投影：地面 → 内嵌面板 → 纸面，三级。 */
 :root{
-  /* 色：奶油底 + 陶土橙。卡片不用纯白，压成 #FFFCF5 才像纸 */
-  --bg:#FDF6EF; --paper:#FFFCF5;
+  /* 三级表面。地面 #FDF6EF 不动（已定为决策）。
+     内嵌面板用更暖更深的沙色，纸面用白——不再靠 1px 边框和投影区分 */
+  --bg:#FDF6EF;        /* L0 地面 */
+  --panel:#F5E9D7;     /* L1 内嵌：胶囊、选项卡、输入框、分段轨道 */
+  --paper:#FFFFFF;     /* L2 纸面：结果纸、下拉面板 */
   --ink:#2C2620; --ink2:#6B6157; --ink3:#8B8073;
-  --line:#EBDCC9; --line-2:#F2E7D8;
+  --line:#E8D8C3;
   --accent:#DD6E42; --accent-deep:#B44E28; --accent-soft:#FAE3D5;
-  --tape:rgba(226,178,124,.60);
-  /* 字号 1.25 阶梯。原来是 12/12.5/13/13.5/14/14.5 六档差 0.5px，等于没分级 */
-  --t-xs:12px; --t-sm:13.5px; --t-md:15px; --t-lg:17px;
-  --t-xl:20px; --t-2xl:24px; --t-3xl:30px;
-  /* 圆角原来散落 9/12/13/14/16 五种，收成三档 */
+  /* 强调色上的文字用更深一档，保证 4.5:1 以上 */
+  --accent-ink:#9A3F19;
+  /* 5 档字号，一页封顶。原为 8 档（16/15/13.5/13.3333/12/11.5/17/32） */
+  --t-1:12px;   /* 标注、元信息 */
+  --t-2:14px;   /* 界面正文、胶囊、译文 */
+  --t-3:16px;   /* 区块标题、主按钮 */
+  --t-4:20px;   /* 英文句子 */
   --r-sm:8px; --r-md:12px; --r-lg:18px;
-  /* 阴影带暖褐色，不用中性黑——中性黑影在奶油底上会发灰 */
-  --sh-1:0 1px 2px rgba(120,84,52,.07);
-  --sh-2:0 2px 4px rgba(120,84,52,.05), 0 9px 20px -9px rgba(120,84,52,.16);
-  --sh-3:0 4px 10px rgba(120,84,52,.07), 0 20px 44px -18px rgba(120,84,52,.26);
   --ease:cubic-bezier(.22,.61,.36,1);
   --f-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  /* 英文句子用内嵌衬线体。这页的主体内容就是英文，值得单独配字 */
   --f-serif:"SerifEN","Iowan Old Style",Palatino,Georgia,"Songti SC",serif;
   --f-hand:"HandCN","Songti SC","STSong",serif;
 }
@@ -198,99 +201,86 @@ body{
   background-size:180px 180px;
   color:var(--ink); font-family:var(--f-sans);
   line-height:1.7; -webkit-font-smoothing:antialiased;
+  /* 中西文之间自动留 1/6 em。不支持的浏览器忽略，不降级出错 */
+  text-autospace:normal;
   padding:0 0 env(safe-area-inset-bottom);
 }
 img{max-width:100%;height:auto}
-::selection{background:var(--accent-soft);color:var(--accent-deep)}
+::selection{background:var(--accent-soft);color:var(--accent-ink)}
 .wrap{max-width:620px;margin:0 auto;padding:26px 20px 56px}
 
 /* ---------- 头部 ---------- */
-.hero{position:relative;padding:6px 0 0}
-.tape{
-  position:absolute;top:-13px;left:-8px;width:92px;height:25px;
-  background:linear-gradient(104deg,var(--tape),rgba(214,150,102,.46));
-  clip-path:polygon(4% 12%,96% 0,100% 88%,0 100%);
-  transform:rotate(-4deg);pointer-events:none;
-}
-.eyebrow{
-  margin:0 0 9px;font-size:11.5px;font-weight:600;letter-spacing:2.6px;
-  color:var(--accent);text-transform:uppercase;
-}
+/* 眉标已删。原来是「DAILY PHRASES · 亲子口语」11.5px 加宽字距的小标签，
+   属于设计规则里明禁的 eyebrow。信息量接近零，直接去掉。 */
+.hero{padding:8px 0 0}
 .hero h1{
   font-family:var(--f-hand);font-weight:400;
-  font-size:clamp(30px,8.2vw,40px);line-height:1.34;
-  margin:0 0 10px;letter-spacing:.5px;color:var(--ink);
+  /* 原 32px。与正文字号 2.0 倍，层级拉不开；提到 44-48px 后是 3.1-3.4 倍 */
+  font-size:clamp(44px,11.3vw,48px);line-height:1.3;
+  margin:0 0 14px;letter-spacing:.3px;color:var(--ink);
 }
-.hero p.sub{margin:0;color:var(--ink2);font-size:var(--t-sm);line-height:1.75;max-width:26em}
+.hero p.sub{margin:0;color:var(--ink2);font-size:var(--t-2);line-height:1.75;max-width:26em}
 
 /* ---------- 分段 ---------- */
-.block{margin-top:30px}
-.step{display:flex;align-items:center;gap:9px;margin:0 0 12px}
-.step .dot{
-  width:21px;height:21px;border-radius:50%;flex:none;
-  background:var(--accent);color:#fff;font-size:11.5px;font-weight:700;
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 2px 6px rgba(221,110,66,.34);
-}
-.step b{font-size:var(--t-md);font-weight:600;letter-spacing:.2px}
-.step span.tip{margin-left:auto;font-size:var(--t-xs);color:var(--ink2)}
+/* 编号圆点已删。三个步骤原来带 1/2/3 圆点，属于明禁的索引编号；
+   改成纯文字标题，靠间距分组。结果卡里的句子序号保留——那是功能性的。 */
+.block{margin-top:34px}
+.step{display:flex;align-items:baseline;gap:9px;margin:0 0 12px}
+.step b{font-size:var(--t-3);font-weight:600;letter-spacing:.2px}
+.step span.tip{margin-left:auto;font-size:var(--t-1);color:var(--ink2)}
 
 /* ---------- 胶囊 ---------- */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{
-  border:1px solid var(--line);background:var(--paper);color:var(--ink);
-  border-radius:999px;padding:9px 15px;font-size:var(--t-sm);cursor:pointer;
-  font-family:inherit;transition:transform .16s var(--ease),box-shadow .16s var(--ease),
-    border-color .16s var(--ease),background .16s var(--ease);
-  line-height:1.2;box-shadow:var(--sh-1);
+  background:var(--panel);color:var(--ink);
+  border:0;border-radius:999px;padding:9px 15px;font-size:var(--t-2);cursor:pointer;
+  font-family:inherit;line-height:1.2;
+  transition:transform .16s var(--ease),background .16s var(--ease),color .16s var(--ease);
 }
-.chip:hover{border-color:#DCC4A9;transform:translateY(-1px);box-shadow:var(--sh-2)}
+.chip:hover{transform:translateY(-1px);background:#F1E2CB}
 .chip:active{transform:translateY(0)}
+/* 选中态不用色块压满，改成"点亮成纸面 + 强调色文字"。
+   这样全页只有一个实心强块（主按钮），不会被 12 个选中胶囊瓜分注意力 */
 .chip[aria-pressed="true"]{
-  background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;
-  box-shadow:0 4px 12px -4px rgba(221,110,66,.55);
+  background:var(--paper);color:var(--accent-ink);font-weight:600;
 }
 
 /* ---------- 搜索 ---------- */
 .search{
-  width:100%;border:1px solid var(--line);background:var(--paper);
-  border-radius:var(--r-md);padding:12px 15px;font-size:var(--t-sm);
+  width:100%;border:0;background:var(--panel);
+  border-radius:var(--r-md);padding:12px 15px;font-size:var(--t-2);
   font-family:inherit;color:var(--ink);outline:none;
-  transition:border-color .16s,box-shadow .16s;box-shadow:var(--sh-1);
+  transition:background .16s;
 }
 .search::placeholder{color:var(--ink3)}
-.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(221,110,66,.13)}
+.search:focus{background:var(--paper);outline:2px solid var(--accent);outline-offset:0}
 .line-btn{
-  background:none;border:none;color:var(--accent-deep);font-size:var(--t-xs);
+  background:none;border:none;color:var(--accent-ink);font-size:var(--t-1);
   font-family:inherit;cursor:pointer;padding:9px 0 0;font-weight:600;
   text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;
-  text-decoration-color:rgba(180,78,40,.35);
+  text-decoration-color:rgba(154,63,25,.35);
 }
 .scene-panel{
   display:none;margin-top:11px;max-height:280px;overflow:auto;
-  border:1px solid var(--line);border-radius:var(--r-md);background:var(--paper);
-  padding:14px;box-shadow:var(--sh-2);
+  border-radius:var(--r-md);background:var(--paper);padding:14px;
 }
 .scene-panel.open{display:block}
 
-/* ---------- 儿歌主题：卡片式，取代平铺胶囊 ---------- */
+/* ---------- 儿歌主题 ---------- */
 .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tcard{
   display:flex;flex-direction:column;align-items:flex-start;gap:1px;
-  background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--panel);border:0;border-radius:var(--r-md);
   padding:14px 14px 13px;cursor:pointer;text-align:left;font-family:inherit;
-  box-shadow:var(--sh-1);position:relative;
-  transition:transform .18s var(--ease),box-shadow .18s var(--ease),
-    border-color .18s var(--ease),background .18s var(--ease);
+  font-size:var(--t-2);position:relative;
+  transition:transform .18s var(--ease),background .18s var(--ease);
 }
-.tcard:hover{transform:translateY(-2px);box-shadow:var(--sh-2);border-color:#DCC4A9}
+.tcard:hover{transform:translateY(-2px);background:#F1E2CB}
 .tcard .ic{color:var(--accent);margin-bottom:7px;display:flex}
-.tcard .tn{font-size:var(--t-sm);font-weight:600;color:var(--ink);line-height:1.4}
-.tcard .ts{font-size:11.5px;color:var(--ink2);line-height:1.5}
-.tcard[aria-pressed="true"]{
-  background:var(--accent-soft);border-color:var(--accent);
-  box-shadow:0 0 0 2px rgba(221,110,66,.15),var(--sh-2);
-}
+.tcard .tn{font-size:var(--t-2);font-weight:600;color:var(--ink);line-height:1.4}
+.tcard .ts{font-size:var(--t-1);color:var(--ink2);line-height:1.5}
+.tcard[aria-pressed="true"]{background:var(--paper)}
+.tcard[aria-pressed="true"] .tn{color:var(--accent-ink)}
 .tcard[aria-pressed="true"] .ic{color:var(--accent-deep)}
 /* 5 个卡片两列排会剩单数，让最后一个占满整行，避免右侧留空 */
 .theme-grid > .tcard:last-child:nth-child(odd){grid-column:1 / -1}
@@ -298,57 +288,48 @@ img{max-width:100%;height:auto}
 /* ---------- 年龄：分段控件 ---------- */
 .seg{
   display:flex;flex-wrap:nowrap;gap:4px;
-  background:#F5EADC;border:1px solid var(--line);border-radius:999px;padding:4px;
+  background:var(--panel);border-radius:999px;padding:4px;
 }
 .seg .chip{
   flex:1 1 0;min-width:0;
-  border:none;background:transparent;box-shadow:none;border-radius:999px;
-  padding:9px 2px;font-size:var(--t-sm);color:var(--ink2);justify-content:center;
+  border:0;background:transparent;border-radius:999px;
+  padding:9px 2px;font-size:var(--t-2);color:var(--ink2);justify-content:center;
 }
-.seg .chip:hover{transform:none;box-shadow:none;background:rgba(255,255,255,.55)}
-.seg .chip[aria-pressed="true"]{
-  background:var(--paper);color:var(--ink);font-weight:600;
-  box-shadow:0 1px 3px rgba(120,84,52,.18);
-}
+.seg .chip:hover{transform:none;background:rgba(255,255,255,.55)}
+.seg .chip[aria-pressed="true"]{background:var(--paper);color:var(--ink);font-weight:600}
 
 /* ---------- 主按钮 ---------- */
+/* 原来是 135deg 渐变 + 顶部高光 + 双层投影，三样都在禁列。
+   改成一个实色块，它就成了全页唯一的强对比面 */
 .go{
-  width:100%;margin-top:36px;border:none;border-radius:var(--r-lg);padding:18px;
-  background:linear-gradient(135deg,#E8845A 0%,#CD5C2D 100%);color:#fff;
-  font-size:var(--t-lg);font-weight:600;font-family:inherit;cursor:pointer;
-  letter-spacing:.6px;position:relative;overflow:hidden;
-  box-shadow:0 10px 24px -8px rgba(205,92,45,.55),0 2px 6px rgba(205,92,45,.22);
-  transition:transform .16s var(--ease),box-shadow .16s var(--ease);
+  width:100%;margin-top:38px;border:none;border-radius:var(--r-lg);padding:18px;
+  background:var(--accent-deep);color:#fff;
+  font-size:var(--t-3);font-weight:600;font-family:inherit;cursor:pointer;
+  letter-spacing:.6px;
+  transition:background .16s var(--ease),transform .16s var(--ease);
 }
-.go::before{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 58%);
-}
+.go:hover{background:#9E441F}
 .go:active{transform:translateY(1px) scale(.995)}
 .hint{
-  margin:13px auto 0;font-size:var(--t-xs);color:var(--ink2);
+  margin:13px auto 0;font-size:var(--t-1);color:var(--ink2);
   text-align:center;line-height:1.8;max-width:25em;text-wrap:pretty;
 }
 
 /* ---------- 结果：一张纸 + 虚线分隔 ---------- */
-.result{margin-top:34px;position:relative}
+.result{margin-top:38px;position:relative}
 .rhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:13px}
-.rhead h2{font-size:var(--t-md);margin:0;font-weight:600;letter-spacing:.2px}
-.rhead span{font-size:var(--t-xs);color:var(--ink2);flex:none}
+.rhead h2{font-size:var(--t-3);margin:0;font-weight:600;letter-spacing:.2px}
+.rhead span{font-size:var(--t-1);color:var(--ink2);flex:none}
+/* 纸面靠"白"这一级色阶从奶油底里浮出来，不用投影也不用边框。
+   全页零 box-shadow——静止元素不该有影子 */
 .sheet{
-  position:relative;background:var(--paper);border:1px solid var(--line);
-  border-radius:var(--r-lg);padding:4px 18px;box-shadow:var(--sh-3);
+  position:relative;background:var(--paper);
+  border-radius:var(--r-lg);padding:4px 18px;
 }
-/* 胶带压住纸的上沿，是"手账"感最省成本的一笔 */
-.sheet::before{
-  content:"";position:absolute;top:-11px;left:50%;width:96px;height:23px;
-  transform:translateX(-50%) rotate(-1.6deg);
-  background:linear-gradient(100deg,var(--tape),rgba(214,150,102,.44));
-  clip-path:polygon(2% 14%,98% 0,100% 86%,0 100%);
-  pointer-events:none;
-}
+/* 5 句之间的虚线是列表分隔，承担"这是 5 条"的信息，不是装饰线。删掉后
+   5 段会粘成一坨，读者分不清边界。故对这条 hairline 显式豁免。 */
 .card{
-  padding:15px 0;border-bottom:1px dashed var(--line);position:relative;
+  padding:15px 0;position:relative;border-bottom:1px dashed var(--line); /* taste-skill-ignore */
   animation:rise .42s var(--ease) both;
 }
 .card:last-child{border-bottom:none}
@@ -356,51 +337,50 @@ img{max-width:100%;height:auto}
 .card .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .num{
   width:22px;height:22px;border-radius:7px;background:var(--accent-soft);
-  color:var(--accent-deep);font-size:var(--t-xs);font-weight:700;
+  color:var(--accent-ink);font-size:var(--t-1);font-weight:700;
   display:flex;align-items:center;justify-content:center;flex:none;
 }
 .turn{
-  font-size:11.5px;color:var(--ink2);letter-spacing:.2px;
-  background:#F6EDE1;border-radius:999px;padding:2px 9px;
+  font-size:var(--t-1);color:var(--ink2);letter-spacing:.2px;
+  background:var(--panel);border-radius:999px;padding:2px 9px;
 }
 .say{
-  margin-left:auto;border:1px solid var(--line);background:var(--paper);
-  border-radius:var(--r-sm);width:32px;height:32px;cursor:pointer;color:var(--accent-deep);
+  margin-left:auto;border:0;background:var(--panel);
+  border-radius:var(--r-sm);width:32px;height:32px;cursor:pointer;color:var(--accent-ink);
   display:flex;align-items:center;justify-content:center;flex:none;padding:0;
+  font-size:var(--t-1);
   transition:background .16s,transform .16s var(--ease);
 }
 .say:hover{background:var(--accent-soft)}
 .say:active{transform:scale(.94)}
 .en{
-  font-family:var(--f-serif);font-size:20px;line-height:1.5;
+  font-family:var(--f-serif);font-size:var(--t-4);line-height:1.5;
   margin:0 0 6px;letter-spacing:-.1px;color:var(--ink);
 }
-.cn{font-size:var(--t-sm);color:var(--ink2);margin:0;line-height:1.7}
+.cn{font-size:var(--t-2);color:var(--ink2);margin:0;line-height:1.7}
 
 .acts{display:flex;gap:10px;margin-top:18px}
 .acts button{
-  flex:1;border:1px solid var(--line);background:var(--paper);border-radius:var(--r-md);
-  padding:14px;font-size:var(--t-sm);font-family:inherit;color:var(--ink);
-  cursor:pointer;font-weight:600;box-shadow:var(--sh-1);
-  transition:transform .16s var(--ease),box-shadow .16s var(--ease);
+  flex:1;border:0;background:var(--panel);border-radius:var(--r-md);
+  padding:14px;font-size:var(--t-2);font-family:inherit;color:var(--ink);
+  cursor:pointer;font-weight:600;
+  transition:background .16s,transform .16s var(--ease);
 }
-.acts button:hover{transform:translateY(-1px);box-shadow:var(--sh-2)}
-.acts button.primary{
-  background:var(--ink);border-color:var(--ink);color:#FFF9F1;
-  box-shadow:0 8px 18px -8px rgba(44,38,32,.5);
-}
+.acts button:hover{background:#F1E2CB}
+.acts button.primary{background:var(--ink);color:#FFF9F1}
+.acts button.primary:hover{background:#1B1713}
 .acts button:active{transform:translateY(0);opacity:.9}
 
 .foot{
-  margin-top:44px;padding-top:18px;border-top:1px solid var(--line-2);
-  font-size:var(--t-xs);color:var(--ink2);line-height:1.9;
+  /* 原来有一条 border-top 收尾。纯装饰线，删掉后靠 56px 间距分隔，够了 */
+  margin-top:56px;
+  font-size:var(--t-1);color:var(--ink2);line-height:1.9;
 }
 .toast{
   position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(14px);
-  background:rgba(44,38,32,.94);color:#FFF9F1;font-size:var(--t-sm);
+  background:rgba(44,38,32,.94);color:#FFF9F1;font-size:var(--t-2);
   padding:11px 19px;border-radius:var(--r-md);opacity:0;pointer-events:none;
   transition:.22s var(--ease);z-index:9;white-space:nowrap;
-  box-shadow:0 12px 28px -10px rgba(44,38,32,.6);
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -412,7 +392,6 @@ img{max-width:100%;height:auto}
   .theme-grid > .tcard:last-child:nth-child(odd){grid-column:auto}
 }
 @media (max-width:400px){
-  .en{font-size:18.5px}
   .wrap{padding:22px 16px 46px}
   .theme-grid{gap:9px}
   .tcard{padding:12px 12px 11px}
@@ -426,14 +405,12 @@ img{max-width:100%;height:auto}
 <div class="wrap">
 
   <div class="hero">
-    <span class="tape"></span>
-    <p class="eyebrow">Daily Phrases · 亲子口语</p>
     <h1>亲子英语智能库</h1>
     <p class="sub">每天1个场景+5句话，亲子口语超轻松</p>
   </div>
 
   <div class="block">
-    <div class="step"><span class="dot">1</span><b>今天在做什么？</b></div>
+    <div class="step"><b>今天在做什么？</b></div>
     <div class="chips" id="quick"></div>
     <div style="margin-top:12px">
       <input class="search" id="q" type="search" placeholder="搜场景，比如：洗、剪、睡" autocomplete="off">
@@ -445,12 +422,12 @@ img{max-width:100%;height:auto}
   </div>
 
   <div class="block">
-    <div class="step"><span class="dot">2</span><b>或者按儿歌主题</b><span class="tip">可选</span></div>
+    <div class="step"><b>或者按儿歌主题</b><span class="tip">可选</span></div>
     <div class="theme-grid" id="themes"></div>
   </div>
 
   <div class="block">
-    <div class="step"><span class="dot">3</span><b>孩子多大</b></div>
+    <div class="step"><b>孩子多大</b></div>
     <div class="chips seg" id="ages"></div>
   </div>
 
