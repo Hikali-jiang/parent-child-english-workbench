@@ -4,18 +4,15 @@
  *
  *   node test_page.js
  *
- * 为什么不用肉眼看：这个页面有 183 个场景 × 4 个年龄 + 5 首儿歌 × 4 个年龄
- * = 752 种组合。靠手点是点不完的，而"某几个组合只有 4 句"这种问题
- * 恰恰只在长尾组合里出现。
- *
- * 做法：抽出 <script>，用最小 document 桩在 vm 里跑，然后逐个组合断言。
+ * 遍历全部场景和儿歌的每个年龄档。
  * 只验证逻辑，不验证样式——样式靠截眼看。
  */
 const fs = require("fs");
 const vm = require("vm");
 const path = require("path");
 
-const HTML = path.join(__dirname, "亲子口语工作台.html");
+const page = path.join(__dirname, "../page/亲子口语工作台.html");
+const HTML = fs.existsSync(page) ? page : path.join(__dirname, "亲子口语工作台.html");
 const html = fs.readFileSync(HTML, "utf8");
 const m = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!m) throw new Error("找不到 script 块");
