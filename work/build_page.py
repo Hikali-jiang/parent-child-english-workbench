@@ -277,6 +277,14 @@ def main():
     html = html.replace("__PAPER_SHEET__", PAPER_SHEET)
     html = html.replace("__HERO_ART__", hero_art())
     html = html.replace("/*__DATA__*/", "var DATA=" + blob + ";")
+    import us_voice
+    lines = sorted({r[4] for r in rows} | {r[2] for r in fb})
+    files = {line: us_voice.filename(line) for line in lines}
+    missing = [line for line, name in files.items() if not (us_voice.AUDIO / name).is_file()]
+    if missing:
+        raise ValueError(f"缺少 {len(missing)} 条美式录音，请先运行 us_voice.py。示例 {missing[:2]}")
+    audio = {line: "audio/" + name for line, name in files.items()}
+    html = html.replace("/*__US_AUDIO__*/", "var US_AUDIO=" + json.dumps(audio,ensure_ascii=False,separators=(",",":")) + ";")
     OUT.write_text(html, encoding="utf-8")
     print(f"scenes={len(scenes)} tags={len(tags)} rows={len(rows)} fallback={len(fb)}")
     print(f"fonts={len(fonts)/1024:.0f}KB  data={len(blob)/1024:.0f}KB  "
@@ -1166,20 +1174,45 @@ function lift() {
   q.value = "";
 }
 
+/*__US_AUDIO__*/
+var activeAudio = null;
+function stopReading() {
+  if (!activeAudio) return;
+  var prev = activeAudio;
+  activeAudio = null;
+  prev.player.pause();
+  prev.player.removeAttribute("src");
+  prev.player.load();
+  prev.button.innerHTML = prev.icon;
+  prev.button.setAttribute("aria-label", prev.label);
+  prev.button.title = "美式朗读";
+  prev.button.setAttribute("aria-pressed","false");
+}
 function speak(text, btn) {
-  if (!window.speechSynthesis) return;
+  var repeat = activeAudio && activeAudio.button === btn;
+  stopReading();
+  if (repeat) return;
+  var url = US_AUDIO[text];
+  if (!url) { toast("这条旧记录没有录音，请重新生成五句"); return; }
+  var player = new Audio();
+  var item = activeAudio = {player:player, button:btn, icon:btn.innerHTML,
+    label:btn.getAttribute("aria-label")};
+  function failed() {
+    if (activeAudio !== item) return;
+    stopReading();
+    toast("美式录音未能播放，请检查网络或音频文件后重试");
+  }
+  player.onended = function(){ if (activeAudio === item) stopReading(); };
+  player.onerror = failed;
+  btn.textContent = "Ⅱ";
+  btn.title = "停止朗读";
+  btn.setAttribute("aria-label", "停止朗读");
+  btn.setAttribute("aria-pressed","true");
+  player.src = url;
   try {
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US";
-    u.rate = 0.88;
-    var vs = window.speechSynthesis.getVoices() || [];
-    for (var i = 0; i < vs.length; i++) {
-      if (vs[i].lang && vs[i].lang.indexOf("en-US") === 0) { u.voice = vs[i]; break; }
-    }
-    window.speechSynthesis.speak(u);
-    if (btn) { btn.textContent = "⏵"; }
-  } catch (e) {}
+    var playing = player.play();
+    if (playing && playing.catch) playing.catch(failed);
+  } catch (_) { failed(); }
 }
 
 /* 以完整场景名保存，语料重新排序后仍能找到。最近只保留每个场景最后一组。 */
@@ -1314,6 +1347,7 @@ function draw() {
   showResult(entry);
 }
 function showResult(entry) {
+  stopReading();
   shownEntry = entry;
   renderLibrary();
   var res = entry.result;
@@ -1332,7 +1366,8 @@ function showResult(entry) {
     var sp = el("button", "say");
     sp.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
     sp.type = "button";
-    sp.title = "读一遍";
+    sp.title = "美式朗读";
+    sp.setAttribute("aria-pressed","false");
     sp.setAttribute("aria-label", "朗读第 " + (i + 1) + " 句");
     sp.addEventListener("click", function () { speak(r.en, sp); });
     top.appendChild(sp);
@@ -1343,7 +1378,7 @@ function showResult(entry) {
   });
 
   document.getElementById("rtitle").textContent = res.title || "";
-  var meta = AGE_LABEL[entry.age] + " · " + res.hits + " 句候选";
+  var meta = "美式朗读 · " + AGE_LABEL[entry.age] + " · " + res.hits + " 句候选";
   if (res.notes) meta += " · " + res.notes + " 句通用句式";
   document.getElementById("rmeta").textContent = meta;
   document.getElementById("result").style.display = "block";

@@ -33,3 +33,18 @@
 从仓库根目录运行 `python3 work/build_page.py` 和 `node work/test_page.js`。手机交互测试需 Python Playwright 和 Chrome，运行 `python3 work/test_mobile.py 页面URL`，使用指向生成页面的本机 HTTP 地址。
 
 本地 716 组回归通过，Chrome 模拟 320、390、430 像素宽度通过。已用 webapp-testing 和 pwa-review 辅助检查。尚未发布至 WorkBuddy。发布后需用微信、Safari 和安卓浏览器实测桌面图标、存储持久性及朗读。
+
+## 固定美式朗读（2026-12-05）
+
+所有新生成的五句、收藏和最近记录共用同一套预生成 MP3。使用 [Kokoro v1.0](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) 的 [美国英语女声 af_heart](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md)，语言 en-us，速度 0.92。移除设备语音合成回退。录音不可用时提示重试。旧记录中的下架句子可能需要重新取句。
+
+页面保留原文。朗读时省略音标、动作注释和表情，词语二选一通常读第一项，完整的替代句可分别读出。具体规则见 `work/us_voice.py`。同一朗读文本复用文件。
+
+### 发布
+
+- 常规网页部署时保留整个 `page/` 目录，HTML 与 audio 文件夹同级。用户点击时才加载该句。不要单独上传这个 HTML。
+- 只接受一个 HTML 的平台可在仓库根目录运行 `python3 work/pack_voice.py standalone.html`。内嵌全部 MP3，首次加载较大。上线前检查平台大小限制、音频策略和真机播放。
+- 已有录音时直接运行 `python3 work/build_page.py`。新增语料时先准备 FFmpeg、Python 3.12、kokoro-onnx 0.6.1 和上述发布页的模型及声音文件，运行 `python3 work/us_voice.py kokoro-v1.0.int8.onnx voices-v1.0.bin 4` 后重新构建。缺少录音会阻止构建。
+- 运行 `node work/test_page.js` 验证取句。使用 Playwright 和 Chrome 运行 `python3 work/test_voice.py 页面URL` 验证播放。自动检测不能替代逐句听辨。
+
+本次核验覆盖 3866 条不同英文，复用后共 3859 个 MP3。运行 `python3 work/check_audio.py`（需 numpy 和 soundfile）逐个解码并检查时长、采样率和信号。716 组取句回归通过，Chrome 对外置音频版和内嵌版的播放、切换、停止、收藏、最近、换组及错误提示测试通过。拟声词使用专门的读音规则。仅抽样做语音识别对照，未逐句人工听审，未验证微信真机或更新 WorkBuddy。
